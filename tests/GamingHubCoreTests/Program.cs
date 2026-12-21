@@ -69,6 +69,18 @@ try{
  Assert(candidates.Single().Source=="Epic","Legendary import skips DLC");
  File.WriteAllBytes(Path.Combine(root,".GamingRoot"),"RGBX"u8.ToArray().Concat(BitConverter.GetBytes(1)).Concat(System.Text.Encoding.Unicode.GetBytes("Custom\0")).ToArray());
  Assert(LauncherDiscovery.XboxRoot(root)==installs,"Xbox library root");
+ Assert(LauncherDiscovery.Supported(DriveType.Fixed)&&LauncherDiscovery.Supported(DriveType.Removable)
+     &&!LauncherDiscovery.Supported(DriveType.Network)&&!LauncherDiscovery.Supported(DriveType.CDRom),"Local drive types");
+ var second=Directory.CreateDirectory(Path.Combine(root,"Secondary")).FullName;
+ var steam2=Directory.CreateDirectory(Path.Combine(second,"Games","SteamLibrary","steamapps")).FullName;
+ Directory.CreateDirectory(Path.Combine(steam2,"common","Test Game"));
+ File.WriteAllText(Path.Combine(steam2,"appmanifest_54321.acf"),manifest.Replace("12345","54321"));
+ var drives=new[]{root,Path.Combine(root,"Disconnected"),second};
+ var detected=GameDiscovery.Scan(LauncherDiscovery.SteamFolders(drives),Path.Combine(root,"NoEpic"),CancellationToken.None);
+ Assert(detected.Count==2&&detected.Any(x=>x.SteamId=="54321"),"Steam libraries across drives");
+ var secondaryGame=Directory.CreateDirectory(Path.Combine(second,"Games","GOG Games","Fixture")).FullName;
+ File.WriteAllText(Path.Combine(secondaryGame,"Fixture.exe"),"");
+ Assert(LauncherDiscovery.ScanDrives(drives,CancellationToken.None).Any(x=>x.Source=="GOG"&&x.Folder==secondaryGame),"Nested launcher on secondary drive");
  ModFoundationTests.Run();
  ModProfileTests.Run();
  Console.WriteLine("PASS: Gaming Hub discovery, paths, launch contract, duplicate handling, collections, playtime, persistence and cancellation");

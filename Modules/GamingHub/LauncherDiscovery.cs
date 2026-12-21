@@ -16,32 +16,66 @@ internal static class LauncherDiscovery
         && !path.StartsWith(@"\") && !path.StartsWith("//") && Directory.Exists(path)
         && !File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
 
-    internal static List<GameEntry> Find(IEnumerable<string> custom, CancellationToken ct)
+    internal static bool Supported(DriveType type) => type is DriveType.Fixed or DriveType.Removable;
+
+    internal static List<string> ReadyDrives()
+    {
+        var roots = new List<string>();
+        foreach(var drive in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if(Supported(drive.DriveType) && drive.IsReady) roots.Add(drive.RootDirectory.FullName);
+            }
+            catch(Exception ex) when(Recoverable(ex)){}
+        }
+        return roots;
+    }
+
+    internal static IEnumerable<string> SteamFolders(IEnumerable<string> drives)
+    {
+        foreach(var drive in drives)
+        foreach(var relative in new[]{"","SteamLibrary","Steam","Steam Library","Program Files (x86)/Steam",
+            "Program Files/Steam","Games","Games/Steam","Games/SteamLibrary","Games/Steam Library","PC Games/SteamLibrary"})
+        {
+            var path=Path.GetFullPath(Path.Combine(drive,relative));
+            if(Directory.Exists(Path.Combine(path,"steamapps"))) yield return path;
+        }
+    }
+
+    internal static List<GameEntry> ScanDrives(IEnumerable<string> drives,CancellationToken ct)
     {
         var result = new List<GameEntry>();
-        foreach(var drive in DriveInfo.GetDrives())
+        foreach(var root in drives)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                if(drive.DriveType!=DriveType.Fixed || !drive.IsReady) continue;
-                var root=drive.RootDirectory.FullName;
                 if(XboxRoot(root) is {} xbox && !Ignore.Equals(xbox,Path.Combine(root,"XboxGames"))) ScanRoot(xbox,"Xbox",result,ct);
                 foreach(var (dir,source) in new[]{("XboxGames","Xbox"),("Riot Games","Riot"),("GOG Games","GOG"),
                     ("EA Games","EA"),("Origin Games","EA"),("Rockstar Games","Rockstar"),("Amazon Games/Library","Amazon"),
                     ("Ubisoft/Ubisoft Game Launcher/games","Ubisoft"),("Battle.net","Battle.net"),("HoYoPlay/games","HoYoPlay")})
-                    foreach(var prefix in new[]{"","Program Files","Program Files (x86)"})
+                    foreach(var prefix in new[]{"","Program Files","Program Files (x86)","Games","PC Games"})
                         ScanRoot(Path.Combine(root,prefix,dir),source,result,ct);
-                foreach(var prefix in new[]{"","Program Files","Program Files (x86)"})
+                foreach(var prefix in new[]{"","Program Files","Program Files (x86)","Games","PC Games"})
                     ScanRoot(Path.Combine(root,prefix),"Battle.net",result,ct);
             }
             catch(Exception ex) when(Recoverable(ex)){}
         }
+        return result;
+    }
+
+    internal static List<GameEntry> Find(IEnumerable<string> custom,IReadOnlyList<string> drives,CancellationToken ct)
+    {
+        var result=ScanDrives(drives,ct);
         ScanRoot(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"itch","apps"),"itch.io",result,ct);
         Legendary(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".config","legendary","installed.json"),result,ct);
         Legendary(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"heroic","legendaryConfig","legendary","installed.json"),result,ct);
         RiotMetadata(result,ct);
         RegisteredGames(result,ct);
+        foreach(var drive in drives)
+        foreach(var folder in new[]{"Games","PC Games","Game Library"})
+            ScanRoot(Path.Combine(drive,folder),"Other",result,ct);
         foreach(var path in custom.Take(32)) ScanRoot(path,"Other",result,ct);
         return result;
     }
@@ -61,6 +95,8 @@ internal static class LauncherDiscovery
                     if(!Local(folder)) continue;
                     var name=Path.GetFileName(folder);
                     if(new[]{"GameSave","Launcher","Client","Riot Client","Battle.net","Rockstar Games Launcher","Social Club","Shared","Redist","_CommonRedist","Support","Temp","Downloads","DirectX","Redistributables"}.Contains(name,Ignore)) continue;
+                    if(source=="Other" && (Directory.Exists(Path.Combine(folder,"steamapps")) ||
+                        new[]{"Steam","SteamLibrary","Epic Games","GOG Games","EA Games","Riot Games","XboxGames","Ubisoft","Origin Games","Rockstar Games","Amazon Games","HoYoPlay"}.Contains(name,Ignore))) continue;
                     var exe="";
                     if(source=="Xbox")
                     {

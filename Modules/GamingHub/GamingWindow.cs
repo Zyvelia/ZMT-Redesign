@@ -115,7 +115,7 @@ internal sealed class GamingWindow : UserControl {
  internal void SetCover(){var g=Need();var d=new OpenFileDialog{Filter="Images|*.png;*.jpg;*.jpeg;*.bmp",CheckFileExists=true};if(d.ShowDialog(DialogOwner)==true){if(new FileInfo(d.FileName).Length>20*1024*1024)throw new IOException("Cover exceeds 20 MB.");g.Cover=d.FileName;Save();Refresh();}}
  internal void OpenFolder(){var g=Need();if(!Directory.Exists(g.Folder))throw new DirectoryNotFoundException("Game folder missing.");Process.Start(new ProcessStartInfo(g.Folder){UseShellExecute=true});}
  void PickSteam(){var d=new OpenFolderDialog{Title="Select Steam root or Steam library (containing steamapps)"};if(d.ShowDialog(DialogOwner)==true)StartScan(d.FolderName);}
- static IEnumerable<string> SteamRoots(){var roots=new List<string>();foreach(var pair in new[]{(Registry.CurrentUser,@"Software\Valve\Steam","SteamPath"),(Registry.LocalMachine,@"SOFTWARE\WOW6432Node\Valve\Steam","InstallPath"),(Registry.LocalMachine,@"SOFTWARE\Valve\Steam","InstallPath")})try{using var k=pair.Item1.OpenSubKey(pair.Item2);if(k?.GetValue(pair.Item3) is string p&&Path.IsPathFullyQualified(p))roots.Add(p);}catch{}foreach(var drive in DriveInfo.GetDrives())try{if(drive.IsReady&&drive.DriveType==DriveType.Fixed)foreach(var n in new[]{"SteamLibrary","Steam",@"Program Files (x86)\Steam",@"Program Files\Steam"})roots.Add(Path.Combine(drive.RootDirectory.FullName,n));}catch{}return roots.Distinct(StringComparer.OrdinalIgnoreCase);}
+ static IEnumerable<string> SteamRoots(IEnumerable<string>? drives=null){var roots=new List<string>();foreach(var pair in new[]{(Registry.CurrentUser,@"Software\Valve\Steam","SteamPath"),(Registry.LocalMachine,@"SOFTWARE\WOW6432Node\Valve\Steam","InstallPath"),(Registry.LocalMachine,@"SOFTWARE\Valve\Steam","InstallPath")})try{using var k=pair.Item1.OpenSubKey(pair.Item2);if(k?.GetValue(pair.Item3) is string p&&Path.IsPathFullyQualified(p))roots.Add(p);}catch{}roots.AddRange(LauncherDiscovery.SteamFolders(drives??LauncherDiscovery.ReadyDrives()));return roots.Distinct(StringComparer.OrdinalIgnoreCase);}
  internal event Action<string>? DiscoveryStatus;
  internal event Action? LibraryChanged;
  bool automatic;
@@ -151,14 +151,15 @@ internal sealed class GamingWindow : UserControl {
      var custom=data.LibraryRoots.Where(x=>!string.IsNullOrWhiteSpace(x)&&Path.IsPathFullyQualified(x)&&!x.StartsWith(@"\\")&&!x.StartsWith("//")).ToArray();
      try
      {
-         var result=await ModuleWork.RunAsync(workSession,"Discover games",ct=>
+         var scanResult=await ModuleWork.RunAsync(workSession,"Discover games",ct=>
          {
-             var roots=SteamRoots().Concat(custom.Where(x=>Directory.Exists(Path.Combine(x,"steamapps")))).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+             var drives=LauncherDiscovery.ReadyDrives();
+             var roots=SteamRoots(drives).Concat(custom.Where(x=>Directory.Exists(Path.Combine(x,"steamapps")))).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
              var found=GameDiscovery.Scan(root==null?roots:new[]{root},Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),"Epic","EpicGamesLauncher","Data","Manifests"),ct);
              if(root==null)
              {
                  found.AddRange(AdvancedLibrary.DetectOther(ct));
-                 found.AddRange(LauncherDiscovery.Find(custom,ct));
+                 found.AddRange(LauncherDiscovery.Find(custom,drives,ct));
              }
              foreach(var game in found.Where(g=>g.Source=="Steam").Take(250))
              {
@@ -166,16 +167,18 @@ internal sealed class GamingWindow : UserControl {
                  game.Cover=GameExtras.SteamCover(game,roots)??"";
              }
              ct.ThrowIfCancellationRequested();
-             return found;
+             return (found,drives);
          },cts.Token,WorkPriority.Normal,2);
          if(closed||cts.IsCancellationRequested)return;
+         var result=scanResult.found;
          var added=LauncherDiscovery.Merge(data,result);
          var covers=result.Where(g=>g.Source=="Steam"&&!string.IsNullOrEmpty(g.Cover)).GroupBy(g=>g.SteamId).ToDictionary(g=>g.Key,g=>g.First().Cover);
          var updated=0;
          foreach(var game in data.Games.Where(g=>g.Source=="Steam"&&string.IsNullOrEmpty(g.Cover)))
              if(covers.TryGetValue(game.SteamId,out var art)){game.Cover=art;updated++;}
          if(added+updated>0){Save();Refresh();LibraryChanged?.Invoke();}
-         ScanStatus($"Scan complete · {added} new games · {data.Games.Count} in library");
+         var locations=root??string.Join(", ",scanResult.drives);
+         ScanStatus($"Scan complete · {added} new games · {data.Games.Count} in library · {locations}");
      }
      catch(OperationCanceledException){if(!closed)ScanStatus("Scan cancelled.");}
      catch(Exception ex){if(!closed)ScanStatus("Scan failed: "+ex.Message);}
