@@ -105,30 +105,35 @@ public partial class App : Application
             return;
         }
 
-        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(() =>
+        var artwork = (System.Windows.Controls.Image)splash.Content;
+        var fade = new System.Windows.Media.Animation.DoubleAnimation(
+            1, 0, TimeSpan.FromMilliseconds(450))
         {
-            if (!splash.IsVisible) return;
-            var client = new MainWindow();
-            MainWindow = client;
-            // Closing the splash manually must not leave a hidden client running.
-            void CancelStartup(object? sender, EventArgs args) => Shutdown();
-            splash.Closed += CancelStartup;
-            var fade = new System.Windows.Media.Animation.DoubleAnimation(
-                1, 0, TimeSpan.FromMilliseconds(300))
+            BeginTime = TimeSpan.FromMilliseconds(1500),
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase
             {
-                BeginTime = TimeSpan.FromMilliseconds(1500),
-                EasingFunction = new System.Windows.Media.Animation.QuadraticEase()
-            };
-            fade.Completed += (_, _) =>
+                EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut
+            }
+        };
+        fade.Completed += (_, _) =>
+        {
+            if (!splash.IsVisible || Dispatcher.HasShutdownStarted) return;
+            // Keep WPF alive only during the gap between windows.
+            var previousMode = ShutdownMode;
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            splash.Closed += async (_, _) =>
             {
-                if (!splash.IsVisible || Dispatcher.HasShutdownStarted) return;
-                splash.Closed -= CancelStartup;
-                splash.Hide();
-                splash.Close();
+                await System.Threading.Tasks.Task.Delay(80);
+                if (Dispatcher.HasShutdownStarted) return;
+                var client = new MainWindow();
+                MainWindow = client;
+                ShutdownMode = previousMode;
                 client.Show();
             };
-            splash.BeginAnimation(Window.OpacityProperty, fade);
-        }));
+            splash.Hide();
+            splash.Close();
+        };
+        artwork.BeginAnimation(UIElement.OpacityProperty, fade);
     }
     protected override void OnExit(ExitEventArgs e)
     {
