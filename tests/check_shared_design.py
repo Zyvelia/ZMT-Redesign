@@ -14,5 +14,5 @@ assert all(x in notes for x in ['ModuleDesign.PrimaryStyle','ModuleDesign.Danger
 assert json.loads((r/'Modules/Notes/manifest.json').read_text())['version']=='1.3.0'
 assert 'AssemblyVersion>1.0.0.0' in (r/'ZModuleSdk/ZModuleSdk.csproj').read_text()
 assert 'ModuleDesign.Action' in (r/'examples/WorkspaceSample/SampleModule.cs').read_text()
-assert (r/'tests/SHARED_DESIGN_SMOKE_TEST.md').exists()
+assert '\n## Shared Design\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: shared keyed styles, gallery wiring, Notes adoption and SDK sample (static only).')

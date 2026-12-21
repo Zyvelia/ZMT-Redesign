@@ -17,5 +17,5 @@ for x in ['RequestResumeOnLoad','File.Exists(states.PathFor(0))','LoadSlot(0)','
     assert x in g,x
 assert 'public bool AutoExitSnapshot {get;set;}' in l
 assert (r/'tests/EmulatorDashboardTests/Program.cs').is_file()
-assert (r/'docs/EMULATOR_200.md').is_file()
+assert '\n## Emulator 2.0.0\n' in (r/'docs/HISTORY.md').read_text(encoding='utf-8')
 print('PASS: dashboard, explicit resume, opt-in persisted exit snapshot, install continuation, bounded save inventory and diagnostics source contracts (static only).')

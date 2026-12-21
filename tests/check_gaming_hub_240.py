@@ -17,7 +17,7 @@ for feature in ("Smart Gaming Library", "Game Profile", "Wishlist & Watchlist", 
 for tab in ("Smart Library", "Game Profile", "Wishlist", "Completion", "Config Manager", "Dependencies", "Performance", "Benchmarks", "Graphics Advisor"):
     assert f'BuildTab("{tab}"' in suite, tab
 assert "Backlog" in window and "Completed" in window and "In progress" in window
-assert "20-second process benchmark" in (root / "GAMING_HUB_2.4.0_GAMING_INTELLIGENCE_SUITE.md").read_text(encoding="utf-8")
+assert "20-second process benchmark" in (root / "docs/HISTORY.md").read_text(encoding='utf-8').split('\n## Gaming Hub 2.4.0 Gaming Intelligence Suite\n',1)[1].split("\n## ",1)[0]
 assert "does not claim to measure in-game FPS" in suite
 assert "Save config file (create backup first)" in suite
 assert "config-backups" in suite

@@ -11,5 +11,5 @@ assert 'invite.Length==0||clock()>=inviteUntil' in core
 assert 'internal void RevokeAll(){lock(gate){invite="";devices.Clear();}}' in core
 assert 'finally{Dispose();}' in server and 'DiagnosticSummary' in server
 assert "redirect:'error'" in page and 'new AbortController()' in page and 'clearTimeout(deadline)' in page and 'AbortSignal.timeout' not in page and 'command will not be retried' in page
-assert (r/'tests/REMOTE_HUB_REDESIGN_SMOKE_TEST.md').exists()
+assert '\n## Remote Hub Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: Remote Hub redesign, invitation controls, diagnostics and browser timeout markers (static only).')

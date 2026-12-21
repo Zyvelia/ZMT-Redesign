@@ -22,7 +22,7 @@ for marker in ['DETECTED DISPLAY ADAPTERS', 'GraphicsInventory.Read()', 'TELEMET
     assert marker in ui, marker
 assert 'AMD / Intel' in ui and 'not fabricated' in ui
 
-notes = (root / 'SYSTEM_CENTER_2.3.0_RELEASE_NOTES.md').read_text()
+notes = (root / 'docs/HISTORY.md').read_text(encoding='utf-8').split('\n## System Center 2.3.0\n',1)[1].split("\n## ",1)[0]
 for marker in ['Kernel TCP/IP ETW', 'Administrator privileges', 'not a per-process network interface byte counter']:
     assert marker in notes, marker
 print('PASS: System Center 2.3.0 graphics inventory and ETW traffic, honest telemetry coverage, Wi-Fi process cleanup and version alignment (static).')

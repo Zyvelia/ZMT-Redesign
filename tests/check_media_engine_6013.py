@@ -25,5 +25,5 @@ assert 'recursesubdirs createallsubdirs' in (r/'Installer/ZMultiTool.iss').read_
 assert (r/'ZMultiTool/ThirdParty/LGPL-2.1.txt').stat().st_size>10000
 assert 'CopyToPublishDirectory="PreserveNewest"' in (r/'ZMultiTool/ZMultiTool.csproj').read_text()
 assert 'LibVLCSharp.dll' not in (r/'Build_ZMods.ps1').read_text() and 'LibVLCSharp.dll' not in (r/'ZMultiTool/ModulePackages.cs').read_text()
-assert (r/'tests/MEDIA_ENGINE_6013_SMOKE_TEST.md').exists()
+assert '\n## Media Engine 6013\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: pinned host-owned LibVLC, local playback lifecycle and HWND, settings, fallback, package and publish checks (static only).')

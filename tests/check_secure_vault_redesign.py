@@ -7,5 +7,5 @@ for x in ['StrengthHint','CategoryChoice','GridSplitter','Vault actions','SetEdi
     assert x in w,x
 assert 'AssessPassword' in s and 'ZVAULT01' in s and '600_000' in s
 assert 'AssessPassword' in (r/'tests/VaultCoreTests/Program.cs').read_text()
-assert (r/'tests/SECURE_VAULT_REDESIGN_SMOKE_TEST.md').is_file()
+assert '\n## Secure Vault Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: vault redesign, filter/edit/reveal/clipboard guard markers (static only).')

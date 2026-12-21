@@ -17,5 +17,5 @@ assert 'showPrivateNetworkInfo?w.Bssid:"Hidden"' in s
 assert 'detailPanel' not in s and 'Height=280' not in s
 assert not re.search(r'new Thickness\(\s*\d+\s*,\s*\d+\s*\)',s)
 assert 's.Processes' not in (r/'ZMultiTool/LiveHardware.cs').read_text()
-assert (r/'tests/SYSTEM_MONITOR_REDESIGN_SMOKE_TEST.md').is_file()
+assert '\n## System Monitor Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: System Monitor navigation, process histories, application connection activity, Wi-Fi scan/privacy, sampling, compact view and compatibility (static).')

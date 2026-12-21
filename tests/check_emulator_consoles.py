@@ -15,5 +15,5 @@ assert c.count('"Non-commercial only"')==2 and 'definition.NonCommercial' in u
 assert 'RetroIds={4,5,6,7,8,0,10,11,3,2,9,1}' in p and 'InputMapping.UpgradeLegacy(p);Validate(data)' in p
 assert 'p.Keys.Concat' in p and 'used.Contains(Key.C)?"None":"C"' in p
 assert 'new Button[InputMapping.Names.Length]' in controls and 'i<InputMapping.Names.Length+1' in controls
-assert (r/'docs/EMULATOR_180.md').is_file()
+assert '\n## Emulator 1.8.0\n' in (r/'docs/HISTORY.md').read_text(encoding='utf-8')
 print('PASS: additional console catalog, import defaults, artwork, Markdown exclusion, licensing warnings and legacy profile migration (source checks only).')

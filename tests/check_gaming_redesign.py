@@ -9,5 +9,5 @@ assert s.count('MenuEntry("Delete collection",DeleteCollection')==1
 assert s.count('MenuEntry("Restore hidden",RestoreHidden')==1
 for action in ['GameNotes','LaunchProfile','SetCover','FindCover','FetchArtwork','RunExtra(true)','Recover','OpenArchive','LinkExe','Remove','Assign','Favorite']:
     assert action in s.split('MenuItem[] GameMenuItems()=>')[1].split('void ResetFilters')[0],action
-assert (r/'docs/GAMING_HUB_140.md').exists()
+assert '\n## Gaming Hub 1.4.0\n' in (r/'docs/HISTORY.md').read_text(encoding='utf-8')
 print('PASS: Gaming Hub redesign layout, menu routing and launch guards (static only).')

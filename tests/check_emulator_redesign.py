@@ -8,5 +8,5 @@ assert 'list.MouseDoubleClick' not in s
 for marker in ['!data.Games.Contains(entry)||File.Exists(entry.Path)','!IsImportable(full)||Platform(full)!=entry.Platform','g!=entry&&string.Equals(g.Path,full','entry.Path=full']:
     assert marker in c,marker
 assert all(len(x.split(',')) in (1,4) for x in re.findall(r'new Thickness\(([^()]*)\)',s))
-assert (r/'docs/EMULATOR_110.md').is_file()
+assert '\n## Emulator 1.1.0\n' in (r/'docs/HISTORY.md').read_text(encoding='utf-8')
 print('PASS: Emulator redesigned library, engine dialog, relink safeguards and remote contract (static only).')

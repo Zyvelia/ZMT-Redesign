@@ -15,6 +15,6 @@ ui=(m/'MonitorWindow.cs').read_text()
 for marker in ['ReceiveRate','SendRate','s.AppTraffic','s.TrafficStatus','Per-process TCP/IP byte rates are collected from Windows kernel ETW']:
     assert marker in ui, marker
 assert 'TcpIpSend' in etw and 'TcpIpRecv' in etw
-notes=(r/'SYSTEM_CENTER_2.3.0_RELEASE_NOTES.md').read_text()
+notes=(r/'docs/HISTORY.md').read_text(encoding='utf-8').split('\n## System Center 2.3.0\n',1)[1].split("\n## ",1)[0]
 assert 'ETW' in notes and 'Administrator' in notes and 'not a per-process network interface byte counter' in notes
 print('PASS: System Center 2.3.0 ETW collector wiring, direction-specific rates, permissions, lifecycle and version alignment (static).')

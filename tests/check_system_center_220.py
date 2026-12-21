@@ -13,6 +13,6 @@ assert 'active.Read(probe,lifetime.Token,includeProcesses,includeConnections)' i
 assert 'Connections=Array.Empty<ConnectionReading>()' in ui
 assert 'Math.Min(count,65536)','Take(2000)' in core
 assert 'Marshal.FreeHGlobal(buffer)' in core
-notes=(r/'SYSTEM_CENTER_2.2.0_RELEASE_NOTES.md').read_text()
+notes=(r/'docs/HISTORY.md').read_text(encoding='utf-8').split('\n## System Center 2.2.0\n',1)[1].split("\n## ",1)[0]
 assert 'ETW/WFP' in notes and 'not claimed' in notes
 print('PASS: System Center 2.2.0 connection ownership tables, endpoint privacy, lazy sampling, quality metrics and release scope (static).')

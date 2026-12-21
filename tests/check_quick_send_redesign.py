@@ -9,5 +9,5 @@ for marker in ['TransferReading','Math.Clamp','Finishing','TimeSpan.FromSeconds'
  assert marker in core,marker
 assert 'internal bool Share' in server and 'return false;if(shares.Count>=200)' in server
 assert 'Finishing on PC' in web and 'x.ontimeout' in web
-assert (r/'tests/QUICK_SEND_REDESIGN_SMOKE_TEST.md').exists()
+assert '\n## Quick Send Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: Quick Send redesign markers (static only).')

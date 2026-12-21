@@ -9,5 +9,5 @@ for t in ['"Overview","Console","Configuration","Backups"','GridSplitter','right
 assert '||HasDraft||' in a
 assert 'RemoteKey(p)!=key' in remote and 'await Send(p.StopCommand)' in remote
 assert 'Kill(' not in remote
-assert (r/'tests/GAME_SERVER_REDESIGN_SMOKE_TEST.md').exists()
+assert '\n## Game Server Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: page layout, draft guards, console, process controls and unchanged approved remote operations (static).')

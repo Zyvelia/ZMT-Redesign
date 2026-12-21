@@ -12,5 +12,5 @@ for marker in ['GridMode','TileWidth','ShowNavigation','ShowDetails','SortMode']
 for marker in ['SteamMinutes','g.Seconds','InstallBytes','LastPlayed','NormalizeSort']:assert marker in presentation
 assert 'LibraryPresentation.cs' in (r/'tests/GamingHubCoreTests/GamingHubCoreTests.csproj').read_text()
 assert 'gaming-hub' in (r/'Build_ZMods.ps1').read_text()
-assert (r/'tests/EMBEDDED_GAMING_SMOKE_TEST.md').exists()
+assert '\n## Embedded Gaming\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: embedded Gaming Hub lifecycle, dynamic styles, layout, sorting and test wiring (static only).')

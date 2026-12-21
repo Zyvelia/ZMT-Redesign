@@ -8,5 +8,5 @@ for token in ['TreeView','GridSplitter','ToggleNav','NoteMenu','searchTimer','Wr
 save=s[s.index(' void Save(){'):s.index(' void RefreshFilters(){')]
 assert save.index('store.Save(next)')<save.index('old.Title=updated.Title')<save.index('dirty=false',save.index('store.Save(next)'))
 for token in ['WikiLinks','Related','WordCount','NextRevision','File.Replace']:assert token in c,token
-assert (r/'tests/NOTES_REDESIGN_SMOKE_TEST.md').exists()
+assert '\n## Notes Redesign\n' in (r/'tests/WINDOWS_SMOKE_TEST.md').read_text(encoding='utf-8')
 print('PASS: Notes navigation, editing, transactional save order, revision and mobile scope (static).')

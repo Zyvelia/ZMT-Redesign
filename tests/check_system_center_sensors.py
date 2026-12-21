@@ -24,5 +24,5 @@ for token in ['HardwareSensorReading[] Sensors', 'sensors.Read()', 'sensors.Inva
 for token in ['"Sensors"', 'pages["Sensors"]', 'page=="Sensors"&&!compact',
               'sensorGrid.ItemsSource', 'Refresh sensors', 'case "sensors"']:
     assert token in ui, token
-assert 'No missing values are estimated' in (root / 'SYSTEM_CENTER_2.4.1_RELEASE_NOTES.md').read_text(encoding='utf-8')
+assert 'No missing values are estimated' in (root / 'docs/HISTORY.md').read_text(encoding='utf-8').split('\n## System Center 2.4.1\n',1)[1].split("\n## ",1)[0]
 print('PASS: System Center 2.4.1 hardware sensor provider, dependency, workspace integration and lifecycle (static).')
