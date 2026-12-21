@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.1</Version><AssemblyName>ZSystemMonitor</AssemblyName></PropertyGroup>
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.2</Version><AssemblyName>ZSystemMonitor</AssemblyName></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.21"/>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.4"/></ItemGroup>

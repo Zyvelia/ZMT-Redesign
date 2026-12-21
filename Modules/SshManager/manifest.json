@@ -2,7 +2,7 @@
   "id": "ssh-manager",
   "name": "Z SSH Manager",
   "category": "Network",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "sdk": 1,
   "runtime": "dotnet-wpf",
   "entry": "ZSshManager.dll",

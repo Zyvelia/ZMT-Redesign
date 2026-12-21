@@ -3,7 +3,7 @@
   "name": "System Center",
   "category": "System",
   "desc": "System Center monitoring with ETW per-application network traffic, Wi-Fi analysis, display-adapter inventory, live hardware sensors, connection diagnostics, adapter telemetry, privacy controls and storage workspaces.",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "sdk": 1,
   "runtime": "dotnet-wpf",
   "entry": "ZSystemMonitor.dll",

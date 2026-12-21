@@ -3,7 +3,7 @@
   "name": "Conversion Studio",
   "category": "Media",
   "desc": "Unified video, audio, image and GIF conversion with contextual controls, previews and batch presets.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "sdk": 1,
   "runtime": "dotnet-wpf",
   "entry": "ZMediaConverter.dll",
