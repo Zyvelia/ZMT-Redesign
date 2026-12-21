@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.2</Version><AssemblyName>ZGamingHub</AssemblyName></PropertyGroup>
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.5.0</Version><AssemblyName>ZGamingHub</AssemblyName></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/></ItemGroup>
   <ItemGroup><Compile Include="../ZyStyle.cs" Link="Design/ZyStyle.cs" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="NightCircuit.png" LogicalName="NightCircuit.png" />
+    <EmbeddedResource Include="Shelf.xml" LogicalName="Shelf.xml" />
+  </ItemGroup>
 </Project>

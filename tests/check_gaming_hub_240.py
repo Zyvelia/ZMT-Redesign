@@ -5,8 +5,9 @@ root = Path(__file__).resolve().parents[1]
 module = root / "Modules" / "GamingHub"
 manifest = json.loads((module / "manifest.json").read_text(encoding="utf-8"))
 assert manifest["id"] == "gaming-hub"
-assert manifest["version"] == "2.4.1"
-assert (module / "ZGamingHub.csproj").read_text(encoding="utf-8").find("<Version>2.4.1</Version>") >= 0
+version = manifest["version"]
+assert tuple(map(int, version.split("."))) >= (2, 5, 0)
+assert (module / "ZGamingHub.csproj").read_text(encoding="utf-8").find(f"<Version>{version}</Version>") >= 0
 core = (module / "LibraryCore.cs").read_text(encoding="utf-8")
 suite = (module / "GamingSuiteWindow.cs").read_text(encoding="utf-8")
 window = (module / "GamingWindow.cs").read_text(encoding="utf-8")
@@ -23,4 +24,4 @@ assert "Save config file (create backup first)" in suite
 assert "config-backups" in suite
 assert "Watchlist" in suite and "Open store page" in suite
 assert "Completion progress" in (module / "LibraryPresentation.cs").read_text(encoding="utf-8")
-print("Gaming Hub 2.4.1 static checks passed")
+print(f"Gaming Hub {version} static checks passed")

@@ -11,7 +11,7 @@ namespace ZGamingHub;
 
 // One visual parent per view. Keep initialized engines alive when switching sections:
 // PC playtime, emulator gameplay and server console/schedules must not stop on navigation.
-internal sealed class GamingCenterView : UserControl
+internal sealed partial class GamingCenterView : UserControl
 {
     private readonly Window owner;
     private Window DialogOwner => Window.GetWindow(this) ?? owner;
@@ -42,22 +42,15 @@ internal sealed class GamingCenterView : UserControl
         private BitmapSource? artwork;public BitmapSource? Artwork{get=>artwork;set{artwork=value;PropertyChanged?.Invoke(this,new(nameof(Artwork)));}}
         public event PropertyChangedEventHandler? PropertyChanged;
     }
-    private void ConfigureView(){
-        var panel=new FrameworkElementFactory(gridMode?typeof(WrapPanel):typeof(VirtualizingStackPanel));list.ItemsPanel=new ItemsPanelTemplate(panel);
-        var card=new FrameworkElementFactory(typeof(StackPanel));card.SetValue(StackPanel.OrientationProperty,gridMode?Orientation.Vertical:Orientation.Horizontal);card.SetValue(FrameworkElement.MarginProperty,new Thickness(5));if(gridMode)card.SetValue(FrameworkElement.WidthProperty,142d);
-        var art=new FrameworkElementFactory(typeof(Grid));art.SetValue(FrameworkElement.HeightProperty,gridMode?168d:42d);art.SetValue(FrameworkElement.WidthProperty,gridMode?142d:42d);art.SetResourceReference(Panel.BackgroundProperty,ModuleTheme.Border);art.SetValue(FrameworkElement.MarginProperty,new Thickness(0,0,6,4));
-        var fallbackPanel=new FrameworkElementFactory(typeof(StackPanel));fallbackPanel.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);fallbackPanel.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);var fallbackTitle=new FrameworkElementFactory(typeof(TextBlock));fallbackTitle.SetValue(TextBlock.TextProperty,"Artwork unavailable");fallbackTitle.SetValue(TextBlock.FontSizeProperty,11d);fallbackTitle.SetValue(TextBlock.FontWeightProperty,FontWeights.SemiBold);fallbackTitle.SetValue(TextBlock.TextAlignmentProperty,TextAlignment.Center);fallbackPanel.AppendChild(fallbackTitle);var fallbackPlatform=new FrameworkElementFactory(typeof(TextBlock));fallbackPlatform.SetBinding(TextBlock.TextProperty,new Binding(nameof(GameRow.Platform)));fallbackPlatform.SetValue(TextBlock.FontSizeProperty,10d);fallbackPlatform.SetValue(TextBlock.OpacityProperty,.72d);fallbackPlatform.SetValue(TextBlock.TextAlignmentProperty,TextAlignment.Center);fallbackPanel.AppendChild(fallbackPlatform);art.AppendChild(fallbackPanel);
-        var image=new FrameworkElementFactory(typeof(Image));image.SetBinding(Image.SourceProperty,new Binding(nameof(GameRow.Artwork)));image.SetValue(Image.StretchProperty,Stretch.Uniform);art.AppendChild(image);card.AppendChild(art);
-        var info=new FrameworkElementFactory(typeof(StackPanel));var title=new FrameworkElementFactory(typeof(TextBlock));title.SetBinding(TextBlock.TextProperty,new Binding(nameof(GameRow.Title)));title.SetBinding(FrameworkElement.ToolTipProperty,new Binding(nameof(GameRow.Title)));title.SetValue(TextBlock.FontWeightProperty,FontWeights.SemiBold);title.SetValue(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis);title.SetValue(TextBlock.TextWrappingProperty,gridMode?TextWrapping.Wrap:TextWrapping.NoWrap);title.SetValue(FrameworkElement.MaxHeightProperty,40d);info.AppendChild(title);var detail=new FrameworkElementFactory(typeof(TextBlock));detail.SetBinding(TextBlock.TextProperty,new Binding(nameof(GameRow.Detail)));detail.SetValue(TextBlock.FontSizeProperty,11d);detail.SetValue(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis);info.AppendChild(detail);card.AppendChild(info);list.ItemTemplate=new DataTemplate{VisualTree=card};
-        ScrollViewer.SetCanContentScroll(list,!gridMode);
-    }
-    private static BitmapSource? DecodeCover(string path){try{if(!Path.IsPathFullyQualified(path)||path.StartsWith(@"\\"))return null;var file=new FileInfo(path);if(!file.Exists||file.Length>20*1024*1024)return null;using var stream=file.OpenRead();var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.DecodePixelWidth=160;image.StreamSource=stream;image.EndInit();image.Freeze();return image;}catch{return null;}}
+    private static BitmapSource? DecodeCover(string path,int width=160){try{if(!Path.IsPathFullyQualified(path)||path.StartsWith(@"\\"))return null;var file=new FileInfo(path);if(!file.Exists||file.Length>20*1024*1024)return null;using var stream=file.OpenRead();var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.DecodePixelWidth=width;image.StreamSource=stream;image.EndInit();image.Freeze();return image;}catch{return null;}}
     private async Task LoadArt(GameRow[] slice,int generation){foreach(var row in slice){if(closed||generation!=artGeneration)return;if(row.Artwork!=null||string.IsNullOrWhiteSpace(row.Cover))continue;await artworkGate.WaitAsync();try{if(closed||generation!=artGeneration)return;var image=await Task.Run(()=>DecodeCover(row.Cover));if(closed||generation!=artGeneration)return;row.Artwork=image;}finally{artworkGate.Release();}}}
     internal GamingCenterView(Window owner,IModuleSessionContext? session)
     {
         this.owner=owner;this.session=session;romSession=(session as IGamingComponentSession)?.EmulatorSession;
         SetResourceReference(BackgroundProperty,ModuleTheme.Background);SetResourceReference(ForegroundProperty,ModuleTheme.Text);
         var rootPanel=new DockPanel{Margin=new Thickness(8)};Content=rootPanel;
+        using var templates = typeof(GamingCenterView).Assembly.GetManifestResourceStream("Shelf.xml")!;
+        shelf = (ResourceDictionary)System.Windows.Markup.XamlReader.Load(templates);
         var header=new DockPanel{Margin=new Thickness(0,0,0,6)};DockPanel.SetDock(header,Dock.Top);rootPanel.Children.Add(header);
         var title=ZyStyle.Title(ModuleDesign.Heading("Gaming Center"),ZyStyle.Games);DockPanel.SetDock(title,Dock.Left);header.Children.Add(title);
         var tools=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(tools);
@@ -65,12 +58,60 @@ internal sealed class GamingCenterView : UserControl
         tools.Children.Add(WorkspaceControls.ActionMenu("More tools",Guard,("Manage PC games / discover",ShowPc),("Manage ROMs / add games",ShowRom),("Refresh combined library",ShowLibrary)));
         rootPanel.Children.Add(body);
         library.RowDefinitions.Add(new(){Height=GridLength.Auto});library.RowDefinitions.Add(new(){Height=new GridLength(1,GridUnitType.Star)});library.RowDefinitions.Add(new(){Height=GridLength.Auto});
-        var head=new StackPanel();head.Children.Add(new TextBlock{Text="Search games",Margin=new Thickness(3)});var query=new DockPanel();var toggle=Btn("Grid / list",()=>{gridMode=!gridMode;ConfigureView();});DockPanel.SetDock(toggle,Dock.Right);query.Children.Add(toggle);DockPanel.SetDock(filter,Dock.Right);query.Children.Add(filter);query.Children.Add(search);head.Children.Add(query);library.Children.Add(head);
-        VirtualizingStackPanel.SetIsVirtualizing(list,true);VirtualizingStackPanel.SetVirtualizationMode(list,VirtualizationMode.Recycling);ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
-        ConfigureView();Grid.SetRow(list,1);library.Children.Add(list);
-        var bottom=new StackPanel();var actions=new WrapPanel();play=Btn("Play selected",()=>OpenSelected(true));manage=Btn("Manage selected",()=>OpenSelected(false));previous=Btn("‹ Previous",()=>{page--;Render();});next=Btn("Next ›",()=>{page++;Render();});foreach(var b in new[]{play,manage,previous,next})actions.Children.Add(b);bottom.Children.Add(selectionDetail);bottom.Children.Add(actions);bottom.Children.Add(status);Grid.SetRow(bottom,2);library.Children.Add(bottom);
-        var context=new ContextMenu{Padding=new Thickness(4),BorderThickness=new Thickness(1)};context.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);context.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);context.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);foreach(var (label,launch) in new[]{("Play game",true),("Manage game / artwork",false)}){var action=new MenuItem{Header=label,Padding=new Thickness(12,7,18,7),MinWidth=190};action.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);action.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);action.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);action.Click+=(_,_)=>Guard(()=>OpenSelected(launch));context.Items.Add(action);}list.ContextMenu=context;context.Opened+=(_,_)=>{foreach(var action in context.Items.OfType<MenuItem>())action.IsEnabled=list.SelectedItem is GameRow;};list.PreviewMouseRightButtonDown+=(_,e)=>{list.SelectedItem=e.OriginalSource is DependencyObject source&&ItemsControl.ContainerFromElement(list,source) is ListBoxItem item?item.Content:null;};list.SelectionChanged+=(_,_)=>UpdateSelection();list.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject d&&ItemsControl.ContainerFromElement(list,d) is ListBoxItem)Guard(()=>OpenSelected(true));};list.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Guard(()=>OpenSelected(true));}};
-        search.TextChanged+=(_,_)=>{page=0;Render();};filter.SelectionChanged+=(_,_)=>{page=0;Render();};ShowLibrary();
+        play=Btn("▶   Play",()=>OpenSelected(true));
+        manage=Btn("Manage",()=>OpenSelected(false));
+        previous=Btn("‹ Previous",()=>{page--;Render();});
+        next=Btn("Next ›",()=>{page++;Render();});
+        BuildBanner();
+        var head=new StackPanel();
+        head.Children.Add(banner);
+        var query=new DockPanel { Margin=new Thickness(4,6,0,4) };
+        query.Children.Add(new TextBlock { Text="Your games",FontSize=19,FontWeight=FontWeights.SemiBold,
+            VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(0,0,12,0) });
+        var toggle=Btn("Grid / list",()=>{gridMode=!gridMode;ConfigureView();});
+        DockPanel.SetDock(toggle,Dock.Right);
+        query.Children.Add(toggle);
+        DockPanel.SetDock(filter,Dock.Right);
+        filter.Margin=new Thickness(5,3,2,3);
+        query.Children.Add(filter);
+        var field=new Grid { HorizontalAlignment=HorizontalAlignment.Right,Width=230,Margin=new Thickness(0,3,0,3) };
+        search.VerticalContentAlignment=VerticalAlignment.Center;
+        search.Padding=new Thickness(9,3,9,3);
+        System.Windows.Automation.AutomationProperties.SetName(search,"Search games");
+        field.Children.Add(search);
+        var hint=new TextBlock {Text="Search your games…",Opacity=.65,Margin=new Thickness(12,0,0,0),
+            VerticalAlignment=VerticalAlignment.Center,IsHitTestVisible=false};
+        field.Children.Add(hint);
+        search.TextChanged+=(_,_)=>hint.Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
+        query.Children.Add(field);
+        query.SizeChanged+=(_,_)=>field.Width=Math.Clamp(query.ActualWidth-420,80,300);
+        head.Children.Add(query);
+        library.Children.Add(head);
+        VirtualizingStackPanel.SetIsVirtualizing(list,true);
+        VirtualizingStackPanel.SetVirtualizationMode(list,VirtualizationMode.Recycling);
+        ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
+        list.Background=Brushes.Transparent;
+        list.BorderThickness=new Thickness(0);
+        var items=new Style(typeof(ListBoxItem),(Style)shelf["ShelfItem"]);
+        items.Setters.Add(new EventSetter(MouseEnterEvent,new MouseEventHandler(Lift)));
+        items.Setters.Add(new EventSetter(MouseLeaveEvent,new MouseEventHandler(Lift)));
+        list.ItemContainerStyle=items;
+        ConfigureView();
+        Grid.SetRow(list,1);
+        library.Children.Add(list);
+        var bottom=new DockPanel();
+        foreach(var button in new[]{next,previous})
+        {
+            DockPanel.SetDock(button,Dock.Right);
+            bottom.Children.Add(button);
+        }
+        status.Margin=new Thickness(5,3,0,3);
+        status.VerticalAlignment=VerticalAlignment.Center;
+        bottom.Children.Add(status);
+        Grid.SetRow(bottom,2);
+        library.Children.Add(bottom);
+        var context=new ContextMenu{Padding=new Thickness(4),BorderThickness=new Thickness(1)};context.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);context.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);context.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);foreach(var (label,launch) in new[]{("Play game",true),("Manage game / artwork",false)}){var action=new MenuItem{Header=label,Padding=new Thickness(12,7,18,7),MinWidth=190};action.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);action.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);action.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);action.Click+=(_,_)=>Guard(()=>OpenSelected(launch));context.Items.Add(action);}list.ContextMenu=context;context.Opened+=(_,_)=>{foreach(var action in context.Items.OfType<MenuItem>())action.IsEnabled=list.SelectedItem is GameRow;};list.PreviewMouseRightButtonDown+=(_,e)=>{list.SelectedItem=e.OriginalSource is DependencyObject source&&ItemsControl.ContainerFromElement(list,source) is ListBoxItem item?item.Content:null;};list.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject d&&ItemsControl.ContainerFromElement(list,d) is ListBoxItem)Guard(()=>OpenSelected(true));};list.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Guard(()=>OpenSelected(true));}};
+        search.TextChanged+=(_,_)=>{page=0;Render();};filter.SelectionChanged+=(_,_)=>{page=0;Render();};ShowArea(false);
     }
     private Button Btn(string text,Action action){var b=ModuleDesign.Use(new Button{Content=text,Margin=new Thickness(3),Padding=new Thickness(10,6,10,6)},ModuleDesign.ButtonStyle);b.Click+=(_,_)=>Guard(action);return b;}
     private void Guard(Action action){if(closed)return;try{action();}catch(Exception ex){MessageBox.Show(DialogOwner,ex.Message,"Gaming Center");}}
@@ -87,7 +128,7 @@ internal sealed class GamingCenterView : UserControl
         try{modDialog.ShowDialog();}finally{modDialog=null;}}
 
     private string warning="";
-    private void ShowArea(bool retro){retroArea=retro;page=0;filter.ItemsSource=retro?new[]{"All ROMs","Favorites","Recently played","GB","GBC","GBA","NES","SNES","Genesis","N64","Nintendo DS","PSP"}:new[]{"All PC games","Favorites","Recently played","Steam","GOG","EA","Ubisoft","Manual"};filter.SelectedIndex=0;if(pcAreaButton!=null)pcAreaButton.Opacity=retro ? .68 : 1;if(retroAreaButton!=null)retroAreaButton.Opacity=retro?1:.68;ShowLibrary();}
+    private void ShowArea(bool retro){retroArea=retro;page=0;filter.ItemsSource=retro?new[]{"All ROMs","Favorites","Recently played","GB","GBC","GBA","NES","SNES","Genesis","N64","Nintendo DS","PSP"}:new[]{"All PC games","Favorites","Recently played","Steam","GOG","EA","Ubisoft","Manual"};filter.SelectedIndex=0;Highlight(pcAreaButton!,!retro);Highlight(retroAreaButton!,retro);ShowLibrary();}
     private void ShowLibrary(){body.Content=library;rows.Clear();var warnings=new List<string>();
         // Read saved libraries only until the corresponding management view is initialized.
         // Never save these snapshots. Once initialized the view's live data is authoritative.
@@ -95,8 +136,16 @@ internal sealed class GamingCenterView : UserControl
         try{if(rom!=null){var presentation=rom.CenterPresentation();rows.AddRange(rom.RemoteGames().Select(e=>{var art=presentation.GetValueOrDefault(e.Key);return new GameRow(true,e,art.Cover??"",art.LastPlayed);}));}else{var store=new ZEmulator.RomLibrary(Path.Combine(root,"emulator","library.json"));rows.AddRange(store.Load().Games.Select(g=>new GameRow(true,new RemoteGameEntry(g.Path,g.Title,g.Platform,g.PlayedSeconds,g.Favorite,false),g.Cover,g.LastPlayed)));if(!store.Writable)warnings.Add(store.Warning);}}catch(Exception ex){warnings.Add("ROM library: "+ex.Message);}
         rows.RemoveAll(r=>!r.Rom&&string.Equals(r.Entry.Platform,"Steam",StringComparison.OrdinalIgnoreCase)&&string.Equals(r.Entry.Title,"Steamworks Common Redistributables",StringComparison.OrdinalIgnoreCase));
         warning=string.Join(" · ",warnings);Render();}
-    private void Render(){var prior=list.SelectedItem as GameRow;var q=search.Text.Trim();var f=filter.SelectedIndex;var found=rows.Where(r=>r.Rom==retroArea&&(f==0||f==1&&r.Entry.Favorite||f==2&&r.LastPlayed!=null||f>=3&&string.Equals(r.Entry.Platform,filter.SelectedItem as string,StringComparison.OrdinalIgnoreCase))&&(q.Length==0||(r.Entry.Title??"").Contains(q,StringComparison.OrdinalIgnoreCase)||(r.Entry.Platform??"").Contains(q,StringComparison.OrdinalIgnoreCase))).OrderByDescending(r=>f==4?r.LastPlayed:null).ThenBy(r=>r.Entry.Title,StringComparer.OrdinalIgnoreCase).ThenBy(r=>r.Rom).ThenBy(r=>r.Entry.Key,StringComparer.Ordinal).ToArray();var pages=Math.Max(1,(found.Length+PageSize-1)/PageSize);page=Math.Clamp(page,0,pages-1);var slice=found.Skip(page*PageSize).Take(PageSize).ToArray();foreach(var row in rows)if(row.Artwork!=null&&!slice.Contains(row))row.Artwork=null;list.ItemsSource=slice;_=LoadArt(slice,++artGeneration);list.SelectedItem=prior==null?null:slice.FirstOrDefault(r=>r.Rom==prior.Rom&&r.Entry.Key==prior.Entry.Key);previous.IsEnabled=page>0;next.IsEnabled=page+1<pages;status.Text=$"{found.Length} of {rows.Count(r=>r.Rom==retroArea)} {(retroArea?"ROMs":"PC games")} · Page {page+1}/{pages}"+(warning.Length>0?"\n"+warning:"");UpdateSelection();}
-    private void UpdateSelection(){play.IsEnabled=manage.IsEnabled=list.SelectedItem is GameRow;selectionDetail.Text=list.SelectedItem is GameRow row?row.Label+" · Last played: "+(row.LastPlayed?.ToLocalTime().ToString("g")??"Never"):"Select a game · double-click to play";}
+    private void Render(){var prior=list.SelectedItem as GameRow;var q=search.Text.Trim();var f=filter.SelectedIndex;var found=rows.Where(r=>r.Rom==retroArea&&(f==0||f==1&&r.Entry.Favorite||f==2&&r.LastPlayed!=null||f>=3&&string.Equals(r.Entry.Platform,filter.SelectedItem as string,StringComparison.OrdinalIgnoreCase))&&(q.Length==0||(r.Entry.Title??"").Contains(q,StringComparison.OrdinalIgnoreCase)||(r.Entry.Platform??"").Contains(q,StringComparison.OrdinalIgnoreCase))).OrderByDescending(r=>f==2?r.LastPlayed:null).ThenBy(r=>r.Entry.Title,StringComparer.OrdinalIgnoreCase).ThenBy(r=>r.Rom).ThenBy(r=>r.Entry.Key,StringComparer.Ordinal).ToArray();var pages=Math.Max(1,(found.Length+PageSize-1)/PageSize);page=Math.Clamp(page,0,pages-1);var slice=found.Skip(page*PageSize).Take(PageSize).ToArray();foreach(var row in rows)if(row.Artwork!=null&&!slice.Contains(row))row.Artwork=null;list.SelectionChanged-=ShelfSelectionChanged;list.ItemsSource=slice;_=LoadArt(slice,++artGeneration);list.SelectedItem=slice.FirstOrDefault(r=>prior!=null&&r.Rom==prior.Rom&&r.Entry.Key==prior.Entry.Key)??slice.FirstOrDefault();list.SelectionChanged+=ShelfSelectionChanged;previous.Visibility=next.Visibility=pages>1?Visibility.Visible:Visibility.Collapsed;previous.IsEnabled=page>0;next.IsEnabled=page+1<pages;status.Text=$"{found.Length} of {rows.Count(r=>r.Rom==retroArea)} {(retroArea?"ROMs":"PC games")} · Page {page+1}/{pages}"+(warning.Length>0?"\n"+warning:"");UpdateSelection();}
+    private void ShelfSelectionChanged(object sender,SelectionChangedEventArgs e)=>UpdateSelection();
+    private void UpdateSelection()
+    {
+        var row=list.SelectedItem as GameRow;
+        play.IsEnabled=manage.IsEnabled=row!=null;
+        selectionDetail.Text=row?.Detail ?? (list.Items.Count>0 ? "Select a cover to play" : "Check your filters or add games in More tools");
+        selectionDetail.ToolTip=row?.LastPlayed?.ToLocalTime().ToString("g");
+        if (row!=featured || row==null) _=Feature(row);
+    }
     private void OpenSelected(bool launch){if(list.SelectedItem is not GameRow row)return;bool ok;if(row.Rom){ShowRom();ok=launch?Rom().PlayGame(row.Entry.Key):Rom().SelectGame(row.Entry.Key);}else{ShowPc();ok=launch?Pc().PlayGame(row.Entry.Key):Pc().SelectGame(row.Entry.Key);}if(!ok)throw new InvalidOperationException("This game no longer exists in its library. Return to Library to refresh.");}
     internal bool RunTool(string tool){if(closed)return false;switch(tool){case "library":ShowLibrary();return true;case "retro":ShowArea(true);return true;case "retro-studio":ShowRetroStudio();return true;case "pc-library":ShowArea(false);return true;case "pc":ShowPc();return true;case "rom":ShowRom();return true;case "servers":ShowServers();return true;case "mods":ShowMods();return true;default:return false;}}
     internal bool CanClose()=> modDialog==null&&(servers?.CanClose()??true)&&(pc?.CanCloseView()??true)&&(rom?.CanCloseView()??true);

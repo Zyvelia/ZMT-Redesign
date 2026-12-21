@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="ShelfItem" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="#FFF5FA"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent" Margin="5,6,5,3">
+            <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+            <Border x:Name="frame" BorderThickness="1" BorderBrush="#493044" CornerRadius="10" Padding="2">
+              <ContentPresenter/>
+            </Border>
+            <Border x:Name="line" VerticalAlignment="Bottom" Height="3" Margin="7,0,7,-2" CornerRadius="2"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="frame" Property="BorderBrush" Value="#C34284"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="frame" Property="BorderBrush" Value="#FF2788"/>
+              <Setter TargetName="frame" Property="Background" Value="#40260F24"/>
+              <Setter TargetName="line" Property="Background" Value="#FF2788"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="frame" Property="BorderBrush" Value="White"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <DataTemplate x:Key="Cover">
+    <StackPanel Width="146" ToolTip="{Binding Label}">
+      <Grid Height="161">
+        <Border CornerRadius="8">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+              <GradientStop Color="#561738" Offset="0"/>
+              <GradientStop Color="#180F22" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel VerticalAlignment="Center" Margin="8">
+            <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="29" Foreground="#FF489E" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding Platform}" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border CornerRadius="8">
+          <Border.Background><ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/></Border.Background>
+        </Border>
+      </Grid>
+      <TextBlock Text="{Binding Title}" TextAlignment="Center" FontWeight="SemiBold" FontSize="13" Margin="4,6,4,7" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="Row">
+    <DockPanel Margin="4" ToolTip="{Binding Label}">
+      <Image Source="{Binding Artwork}" Width="38" Height="44" Stretch="UniformToFill" Margin="0,0,12,0"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Detail}" Foreground="#D5BCCC" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </DockPanel>
+  </DataTemplate>
+</ResourceDictionary>
