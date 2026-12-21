@@ -46,9 +46,20 @@ public partial class PlayerWindow
     {if(Volume.Value>0){nowUnmutedVolume=Volume.Value;Volume.Value=0;}else Volume.Value=nowUnmutedVolume;}
     private void NowPageQueue(object sender,RoutedEventArgs e)
     {SetNowPage(false);layout=layout with{QueueVisible=true};layoutFocus=false;ApplyLibraryLayout();SaveLayoutPreferences();}
+    private void PlayRoseRow(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source &&
+            ItemsControl.ContainerFromElement(RoseQueue,source) is ListBoxItem row)
+        {
+            int position=RoseQueue.ItemContainerGenerator.IndexFromContainer(row);
+            if(position>=0 && position<queue.Count) Start(position);
+        }
+    }
     private void UpdateNowPage()
     {
         if(closing||!nowPageOpen||!IsVisible)return;
+        Rose.SetPlaying(playing && opened && current!=null);
+        RosePlay.Content=playing ? "Ⅱ  Pause" : "▶  Play";
         NowPageState.Text=current==null?"No track selected":(playing?(opened?"Playing":"Opening…"):resumePending?"Ready to resume":opened?"Paused":"Stopped")+" · "+PlaybackEngineLabel;
         NowPageInfo.Text=current==null?"Select a track from the library to start.":
             (activeStream!=null?"Network stream":Path.GetExtension(current.Path).TrimStart('.').ToUpperInvariant())+

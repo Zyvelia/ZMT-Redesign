@@ -265,12 +265,15 @@
     <DockPanel LastChildFill="True">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
         <Button DockPanel.Dock="Right" Content="Back to library" Click="ToggleNowPage"/>
-        <StackPanel><TextBlock Text="PLAYBACK / NOW PLAYING" Style="{StaticResource MediaSection}" Margin="0,0,0,3"/><TextBlock Text="Listening room" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+        <TextBlock Text="Now playing" FontSize="20" FontWeight="SemiBold"/>
       </DockPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
-        <Grid x:Name="NowPageColumns" SizeChanged="ResizeNowPage"><Grid.ColumnDefinitions><ColumnDefinition x:Name="NowArtColumn" Width="*"/><ColumnDefinition x:Name="NowLyricsColumn" Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <StackPanel x:Name="NowPageArtPanel" Margin="0,0,10,0">
-            <Border Style="{StaticResource PlaybackArtworkOrVideo}" CornerRadius="12" ClipToBounds="True" MaxWidth="420" Height="280">
+        <StackPanel>
+          <Grid Background="#110912">
+            <local:RoseBackdrop x:Name="Rose"/>
+            <Grid Margin="14">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource PlaybackArtworkOrVideo}" CornerRadius="12" ClipToBounds="True" MaxWidth="196" Height="160" VerticalAlignment="Center">
               <Grid><Grid.Background><RadialGradientBrush Center=".5,.25" GradientOrigin=".5,.25"><GradientStop Color="#56316C" Offset="0"/><GradientStop Color="#1D131D" Offset="1"/></RadialGradientBrush></Grid.Background>
                 <Ellipse Width="190" Height="190" Stroke="{DynamicResource Accent}" StrokeThickness="1" Opacity=".22"/><Ellipse Width="145" Height="145" Stroke="{DynamicResource Accent}" StrokeThickness="1" Opacity=".15"/>
                 <TextBlock Text="♫" FontSize="76" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -278,16 +281,35 @@
                 <Image Source="{Binding Source, ElementName=VideoSurface}" Stretch="Uniform"/>
               </Grid>
             </Border>
-            <TextBlock Text="{Binding Text, ElementName=NowTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,3"/>
-            <TextBlock Text="{Binding Text, ElementName=NowDetail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
-            <TextBlock x:Name="NowPageState" Text="No track selected" Foreground="{DynamicResource Accent}" Margin="0,9,0,3" TextWrapping="Wrap"/>
-            <TextBlock x:Name="NowPageInfo" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              <StackPanel Grid.Column="1" Margin="18,0,0,0">
+                <TextBlock Text="NOW PLAYING" Foreground="#FF65A9" FontWeight="Bold" FontSize="11"/>
+            <TextBlock Text="{Binding Text, ElementName=NowTitle}" Foreground="White" FontSize="25" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,12,0,3"/>
+            <TextBlock Text="{Binding Text, ElementName=NowDetail}" Foreground="#F1DEEB" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="NowPageState" Text="No track selected" Foreground="{DynamicResource Accent}" Margin="0,9,0,3" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="NowPageInfo" Foreground="#F1DEEB" TextTrimming="CharacterEllipsis"/>
+              <local:SignalGraph x:Name="NowSignalGraph" Height="54" MaxHeight="72" Margin="0,8,0,2" AutomationProperties.Name="Live audio spectrum or stereo waveform"/>
+
+                <WrapPanel Margin="0,8,0,0">
+                  <Button Content="⏮" Click="PreviousClick" AutomationProperties.Name="Previous track"/>
+                  <Button x:Name="RosePlay" Content="Play" Click="ToggleClick" Background="#B80B58" Foreground="White" MinWidth="86"/>
+                  <Button Content="⏭" Click="NextClick" AutomationProperties.Name="Next track"/>
+                  <Button Content="Manage queue" Click="NowPageQueue"/>
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,6">
+            <TextBlock Text="Queue" FontWeight="SemiBold" FontSize="18"/>
+            <TextBlock Text="{Binding Items.Count, ElementName=RoseQueue}" Margin="12,5" Foreground="{DynamicResource Muted}"/>
+          </StackPanel>
+          <ListBox x:Name="RoseQueue" ItemsSource="{Binding ItemsSource, ElementName=QueueList}" Background="Transparent" BorderThickness="0" MaxHeight="208" MouseDoubleClick="PlayRoseRow" VirtualizingPanel.VirtualizationMode="Recycling"/>
+        <Grid x:Name="NowPageColumns" SizeChanged="ResizeNowPage"><Grid.ColumnDefinitions><ColumnDefinition x:Name="NowArtColumn" Width="*"/><ColumnDefinition x:Name="NowLyricsColumn" Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel x:Name="NowPageArtPanel" Margin="0,0,10,0">
             <WrapPanel Margin="0,12,0,2"><Button Content="Audio settings" Click="AudioSettingsClick"/><Button Content="Mute / unmute" Click="NowPageMute"/><Button Content="Sleep timer" Click="SleepClick"/><Button Content="Mini player" Click="MiniClick"/><Button Content="Open queue" Click="NowPageQueue"/></WrapPanel>
             <Border Background="{DynamicResource Bg}" CornerRadius="8" Padding="10" Margin="0,10,0,0"><StackPanel>
               <DockPanel Margin="0,0,0,5"><Button x:Name="VisualizationOptionsButton" DockPanel.Dock="Right" Content="Visualization" Click="VisualizationOptions"/><TextBlock Text="AUDIO VISUALIZATION" Style="{StaticResource MediaSection}" VerticalAlignment="Center"/></DockPanel>
               <TextBlock x:Name="NowMeterStatus" Text="Available for supported audio output" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11"/>
               <StackPanel x:Name="NowLevelRows">
-              <local:SignalGraph x:Name="NowSignalGraph" Height="132" Margin="0,8,0,2" AutomationProperties.Name="Live audio spectrum or stereo waveform"/>
               <TextBlock Text="Spectrum: 20 Hz–20 kHz (limited by sample rate) · Waveform: left / right" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
               <Grid Margin="0,10,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="62"/></Grid.ColumnDefinitions><TextBlock Text="Peak"/><ProgressBar x:Name="NowPeak" Grid.Column="1" Height="8" Maximum="1" Foreground="{DynamicResource Accent}" Background="{DynamicResource Side}" BorderThickness="0"/><TextBlock x:Name="NowPeakText" Grid.Column="2" Text="—" TextAlignment="Right"/></Grid>
               <Grid Margin="0,4,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="62"/></Grid.ColumnDefinitions><TextBlock Text="RMS"/><ProgressBar x:Name="NowRms" Grid.Column="1" Height="8" Maximum="1" Foreground="{DynamicResource Accent}" Background="{DynamicResource Side}" BorderThickness="0"/><TextBlock x:Name="NowRmsText" Grid.Column="2" Text="—" TextAlignment="Right"/></Grid>
@@ -304,6 +326,7 @@
             </ListBox>
           </DockPanel></Border>
         </Grid>
+        </StackPanel>
       </ScrollViewer>
     </DockPanel>
   </Border>
