@@ -167,7 +167,8 @@
 <Style x:Key="MusicMenuItem" TargetType="MenuItem"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Padding" Value="12,7"/><Setter Property="MinWidth" Value="190"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem"><Border x:Name="MenuSurface" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}"/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="MenuSurface" Property="Background" Value="{DynamicResource AccentDark}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="MenuSurface" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 </UserControl.Resources>
 
-<Grid Margin="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid Background="#0C080F">
+<Grid Margin="6" Background="{DynamicResource Bg}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}" Padding="4,3,4,5" Margin="0,0,0,5">
     <StackPanel>
       <Border CornerRadius="10" Padding="9,5" Margin="0,0,0,4" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#401731" Offset="0"/><GradientStop Color="#281925" Offset=".55"/><GradientStop Color="#1D131D" Offset="1"/></LinearGradientBrush></Border.Background><WrapPanel VerticalAlignment="Center">
@@ -309,4 +310,14 @@
     </Grid>
     <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="Ready" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
   </Grid></Border>
-</Grid></UserControl>
+</Grid>
+  <!-- Keep native disabled-control backgrounds out of the first visible frame. -->
+  <Border x:Name="LibraryLoading" Background="#0C080F" Panel.ZIndex="100">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="30"
+                 Foreground="#FF348C" HorizontalAlignment="Center"/>
+      <TextBlock Text="Loading your library…" Foreground="#F5DEE9" FontSize="14" Margin="0,12,0,0"/>
+    </StackPanel>
+  </Border>
+</Grid>
+</UserControl>

@@ -32,7 +32,7 @@ public sealed class MediaModule : IMediaModule, IWorkspaceModule, IModuleCloseGu
         if(standalone!=null){standalone.Activate();return;}
         var content=CreateView(owner);
         if(content.Parent!=null||System.Windows.Media.VisualTreeHelper.GetParent(content)!=null)return;
-        var w=new Window{Title="Z / Media Center",Width=1200,Height=760,MinWidth=780,MinHeight=480,Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=content};
+        var w=new Window{Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(12,8,15)),Title="Z / Media Center",Width=1200,Height=760,MinWidth=780,MinHeight=480,Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=content};
         standalone=w;w.Closing+=(_,e)=>{if(!TryCloseView(owner))e.Cancel=true;};w.Closed+=(_,__)=>{w.Content=null;standalone=null;view?.SaveSession();};w.Show();
     }
     private void OnChanged(object? sender,EventArgs e)=>StateChanged?.Invoke(this,EventArgs.Empty);
