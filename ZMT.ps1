@@ -53,11 +53,11 @@ function New-OfficialPublisherResource([string]$OutputPath) {
     Invoke-Checked 'dotnet' @('run','--project','BuildTools/OfficialPublisherKey/OfficialPublisherKey.csproj','-c','Release','--',$publicKey,$publisherId,$OutputPath)
     if (-not (Test-Path -LiteralPath $OutputPath -PathType Leaf)) { throw 'Official key resource was not generated.' }
 }
-function Publish-Client {
+function Publish-Client([string]$BuildRoot = $PSScriptRoot) {
     Require-Sdk
-    $dest = Join-Path $PSScriptRoot 'Publish'
+    $dest = Join-Path $BuildRoot 'Publish'
     # Use a fresh staging directory; replace only the generated output directory on success.
-    $stage = Join-Path $PSScriptRoot ('Publish.staging.'+[Guid]::NewGuid().ToString('N'))
+    $stage = Join-Path $BuildRoot ('Publish.staging.'+[Guid]::NewGuid().ToString('N'))
     $keyStage = Join-Path ([IO.Path]::GetTempPath()) ('zmt-official-'+[Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $keyStage | Out-Null
     $officialResource = Join-Path $keyStage 'official-publisher.json'
@@ -83,7 +83,7 @@ function Publish-Client {
         $backup = $null
         if (Test-Path -LiteralPath $dest) {
             if (-not (Test-Path -LiteralPath $dest -PathType Container) -or ((Get-Item -LiteralPath $dest -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Publish output is not a regular directory; refusing to replace it.' }
-            $backup=Join-Path $PSScriptRoot ('Publish.previous.'+[Guid]::NewGuid().ToString('N'))
+            $backup=Join-Path $BuildRoot ('Publish.previous.'+[Guid]::NewGuid().ToString('N'))
             Move-Item -LiteralPath $dest -Destination $backup
         }
         try { Move-Item -LiteralPath $stage -Destination $dest }
@@ -92,8 +92,19 @@ function Publish-Client {
             throw
         }
         if ($backup) { Write-Host "Previous generated client retained: $backup" }
-        Write-Host 'Client ready: Publish/ZMultiTool.exe. Keep the entire output folder together.'
+        if ($BuildRoot -eq $PSScriptRoot) { Write-Host 'Client ready: Publish/ZMultiTool.exe. Keep the entire output folder together.' }
     } finally { if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }; if (Test-Path -LiteralPath $keyStage) { Remove-Item -LiteralPath $keyStage -Recurse -Force } }
+}
+# Keep .NET intermediates and the Inno Setup input tree private to this run.
+function Copy-InstallerSources([string]$Source, [string]$Target) {
+    [IO.Directory]::CreateDirectory($Target) | Out-Null
+    foreach ($item in Get-ChildItem -LiteralPath $Source -Force) {
+        if ($item.Name -in @('bin','obj','node_modules','.git','.vs')) { continue }
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked installer input: $($item.FullName)" }
+        $to = Join-Path $Target $item.Name
+        if ($item.PSIsContainer) { Copy-InstallerSources $item.FullName $to }
+        else { [IO.File]::Copy($item.FullName, $to) }
+    }
 }
 function Build-Installer {
     $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -116,24 +127,45 @@ function Build-Installer {
     if ($PSScriptRoot.Length -gt 100) {
         Write-Warning 'Long project path. If publishing or Inno Setup fails, extract to a short local path such as C:\ZMT and retry.'
     }
-    Publish-Client
-    $publish = Join-Path $PSScriptRoot 'Publish'
-    $exe = Join-Path $publish 'ZMultiTool.exe'
-    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Installer input missing: $exe. Publish the client first." }
-    $tooLong = Get-ChildItem -LiteralPath $publish -Recurse -Force -ErrorAction Stop | Where-Object { $_.FullName.Length -ge 260 -or ($_.PSIsContainer -and $_.FullName.Length -ge 248) } | Select-Object -First 1
-    if ($tooLong) { throw "Publish path exceeds the legacy Windows path budget: $($tooLong.FullName). Extract to a shorter root, such as C:\ZMT, and publish again." }
-    $dist = Join-Path $PSScriptRoot 'Dist'
-    New-Item -ItemType Directory -Force -Path $dist | Out-Null
-    Write-Host "Installer script: $iss"
-    Write-Host "Published files: $publish"
-    Write-Host "Installer output: $dist"
-    Push-Location -LiteralPath $installerDir
+    $scratch = Join-Path $PSScriptRoot ('zmt-'+[IO.Path]::GetRandomFileName())
+    New-Item -ItemType Directory -Path $scratch | Out-Null
     try {
-        # Keep the script argument short; the ISS paths are relative to its own directory.
-        Invoke-Checked $iscc @('ZMultiTool.iss')
-    } catch {
-        throw "Installer compilation failed: $($_.Exception.Message) Script: $iss. Check the compiler output above. If a path is missing, use a short local project path and verify Publish and Dist."
-    } finally { Pop-Location }
+        foreach ($folder in @('ZMultiTool','ZModuleSdk','Modules','BuildTools/OfficialPublisherKey','Installer')) {
+            Copy-InstallerSources (Join-Path $PSScriptRoot $folder) (Join-Path $scratch $folder)
+        }
+        $installerDir = Join-Path $scratch 'Installer'
+        Push-Location -LiteralPath $scratch
+        try { Publish-Client -BuildRoot $scratch } finally { Pop-Location }
+        $publish = Join-Path $scratch 'Publish'
+        $exe = Join-Path $publish 'ZMultiTool.exe'
+        if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Installer input missing: $exe. Publish the client first." }
+        $tooLong = Get-ChildItem -LiteralPath $publish -Recurse -Force -ErrorAction Stop | Where-Object { $_.FullName.Length -ge 260 -or ($_.PSIsContainer -and $_.FullName.Length -ge 248) } | Select-Object -First 1
+        if ($tooLong) { throw "Publish path exceeds the legacy Windows path budget: $($tooLong.FullName). Extract to a shorter root, such as C:\ZMT, and publish again." }
+        $dist = Join-Path $scratch 'Dist'
+        New-Item -ItemType Directory -Force -Path $dist | Out-Null
+        Write-Host "Installer script: $iss"
+        Write-Host "Published files: $publish"
+        Write-Host "Installer output: $dist"
+        Push-Location -LiteralPath $installerDir
+        try {
+            # Keep the script argument short; the ISS paths are relative to its own directory.
+            Invoke-Checked $iscc @('ZMultiTool.iss')
+        } catch {
+            throw "Installer compilation failed: $($_.Exception.Message) Script: $iss. Check the compiler output above. If a path is missing, use a short local project path and verify Publish and Dist."
+        } finally { Pop-Location }
+        $outputs = @(Get-ChildItem -LiteralPath $dist -File -Filter 'ZMultiTool-Setup-*.exe')
+        if ($outputs.Count -ne 1 -or $outputs[0].Length -eq 0) { throw 'Missing or incomplete installer output.' }
+        $finalDir = Join-Path $PSScriptRoot 'Dist'
+        [IO.Directory]::CreateDirectory($finalDir) | Out-Null
+        $final = Join-Path $finalDir $outputs[0].Name
+        if ([IO.File]::Exists($final)) {
+            [IO.File]::Replace($outputs[0].FullName, $final, (Join-Path $scratch 'prior-setup.bak'))
+        } else {
+            [IO.File]::Move($outputs[0].FullName, $final)
+        }
+    } finally {
+        Remove-Item -LiteralPath $scratch -Recurse -Force
+    }
     Write-Host 'Installer ready in Dist. No module binaries or Publisher Studio bundled.'
 }
 function Build-Packages {
