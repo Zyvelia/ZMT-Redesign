@@ -54,7 +54,7 @@ internal sealed partial class GamingCenterView : UserControl
         var title=ZyStyle.Title(ModuleDesign.Heading("Gaming Center"),ZyStyle.Games);DockPanel.SetDock(title,Dock.Left);header.Children.Add(title);
         var tools=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(tools);
         pcAreaButton=Btn("PC Library",()=>ShowArea(false));retroAreaButton=Btn("Retro Gaming",()=>ShowArea(true));tools.Children.Add(pcAreaButton);tools.Children.Add(retroAreaButton);tools.Children.Add(Btn("Retro Studio",ShowRetroStudio));tools.Children.Add(Btn("Servers",ShowServers));tools.Children.Add(Btn("Mods",ShowMods));
-        tools.Children.Add(WorkspaceControls.ActionMenu("More tools",Guard,("Manage PC games / discover",ShowPc),("Manage ROMs / add games",ShowRom),("Refresh combined library",ShowLibrary)));
+        tools.Children.Add(WorkspaceControls.ActionMenu("More tools",Guard,("Scan installed games",()=>Pc().DetectInstalled()),("Manage PC games / discover",ShowPc),("Manage ROMs / add games",ShowRom),("Refresh combined library",ShowLibrary)));
         rootPanel.Children.Add(body);
         library.RowDefinitions.Add(new(){Height=GridLength.Auto});library.RowDefinitions.Add(new(){Height=new GridLength(1,GridUnitType.Star)});library.RowDefinitions.Add(new(){Height=GridLength.Auto});
         play=Btn("▶   Play",()=>OpenSelected(true));
@@ -113,6 +113,7 @@ internal sealed partial class GamingCenterView : UserControl
         list.ContextMenuOpening+=(_,e)=>e.Handled=list.SelectedItem is not GameRow;
         list.PreviewMouseRightButtonDown+=(_,e)=>{list.SelectedItem=e.OriginalSource is DependencyObject source&&ItemsControl.ContainerFromElement(list,source) is ListBoxItem item?item.Content:null;};list.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject d&&ItemsControl.ContainerFromElement(list,d) is ListBoxItem)Guard(()=>OpenSelected(true));};list.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Guard(()=>OpenSelected(true));}};
         search.TextChanged+=(_,_)=>{page=0;Render();};filter.SelectionChanged+=(_,_)=>{page=0;Render();};ShowArea(false);
+        Loaded+=DetectOnOpen;
     }
     private ContextMenu LibraryMenu()
     {
@@ -143,7 +144,19 @@ internal sealed partial class GamingCenterView : UserControl
     }
     private Button Btn(string text,Action action){var b=ModuleDesign.Use(new Button{Content=text,Margin=new Thickness(3),Padding=new Thickness(10,6,10,6)},ModuleDesign.ButtonStyle);b.Click+=(_,_)=>Guard(action);return b;}
     private void Guard(Action action){if(closed)return;try{action();}catch(Exception ex){GameUi.Show(DialogOwner,ex.Message,"Gaming Center");}}
-    private GamingWindow Pc()=>pc??=new GamingWindow(owner,session);
+    private void DetectOnOpen(object sender,RoutedEventArgs args)
+    {
+        Loaded-=DetectOnOpen;
+        if(!closed)Guard(()=>Pc().DetectInstalled(true));
+    }
+    private GamingWindow Pc()
+    {
+        if(pc!=null)return pc;
+        pc??=new GamingWindow(owner,session);
+        pc.DiscoveryStatus+=text=>{if(!closed&&!retroArea)status.Text=text;};
+        pc.LibraryChanged+=()=>{if(!closed&&!retroArea&&body.Content==library)ShowLibrary();};
+        return pc;
+    }
     private ZEmulator.EmulatorWindow Rom()=>rom??=new ZEmulator.EmulatorWindow(owner,romSession);
     private ZGameServer.ServerWindow Servers()=>servers??=new ZGameServer.ServerWindow(owner,session);
     private void ShowPc(){artGeneration++;body.Content=Pc();}
@@ -156,7 +169,7 @@ internal sealed partial class GamingCenterView : UserControl
         try{modDialog.ShowDialog();}finally{modDialog=null;}}
 
     private string warning="";
-    private void ShowArea(bool retro){retroArea=retro;page=0;filter.ItemsSource=retro?new[]{"All ROMs","Favorites","Recently played","GB","GBC","GBA","NES","SNES","Genesis","N64","Nintendo DS","PSP"}:new[]{"All PC games","Favorites","Recently played","Steam","GOG","EA","Ubisoft","Manual"};filter.SelectedIndex=0;Highlight(pcAreaButton!,!retro);Highlight(retroAreaButton!,retro);ShowLibrary();}
+    private void ShowArea(bool retro){retroArea=retro;page=0;filter.ItemsSource=retro?new[]{"All ROMs","Favorites","Recently played","GB","GBC","GBA","NES","SNES","Genesis","N64","Nintendo DS","PSP"}:new[]{"All PC games","Favorites","Recently played"}.Concat(LauncherDiscovery.Sources).ToArray();filter.SelectedIndex=0;Highlight(pcAreaButton!,!retro);Highlight(retroAreaButton!,retro);ShowLibrary();}
     private void ShowLibrary(){body.Content=library;rows.Clear();var warnings=new List<string>();
         // Read saved libraries only until the corresponding management view is initialized.
         // Never save these snapshots. Once initialized the view's live data is authoritative.
