@@ -9,7 +9,9 @@ xaml=(h/'MainWindow.xaml').read_text(); code=(h/'MainWindow.xaml.cs').read_text(
 for name in ('Orbit','Aurora','Nebula','Prism'):
  assert (assets/f'background-{name.lower()}.jpg').read_bytes().startswith(b'\xff\xd8') and f'Tag="{name}" Click="ChooseBackdrop"' in xaml and f'"{name}"' in code
 assert 'Assets/background-*.jpg' in project and 'Assets/startup-brand.png' in project
-assert 'if(!SafeMode)try{new SplashScreen' in (h/'App.xaml.cs').read_text()
+startup=(h/'App.xaml.cs').read_text()
+assert 'StartupUri=' not in resources and 'Assets/zy-splash.png' in startup
+assert startup.index('fade.Completed +=') < startup.index('splash.Hide();') < startup.index('splash.Close();') < startup.index('client.Show();')
 for key in ('CatalogGlass','HeaderGlass'): assert f'x:Key="{key}"' in resources and f'{{DynamicResource {key}}}' in xaml and f'res["{key}"]' in code
 for key in ('GlassTint','GlassStrength','TryGlassColor','ApplyGlassTint','ClearGlassTint','builtInWallpaper'): assert key in code
 assert 'App.SafeMode||style=="AMOLED"?null' in code and 'wallpaper.image' in code

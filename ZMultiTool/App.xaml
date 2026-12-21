@@ -1,4 +1,4 @@
-<Application x:Class="ZMultiTool.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib" StartupUri="MainWindow.xaml">
+<Application x:Class="ZMultiTool.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">
 <Application.Resources>
 <LinearGradientBrush x:Key="HeaderGlass" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F22B1424" Offset="0"/><GradientStop Color="#E5110C11" Offset="1"/></LinearGradientBrush><SolidColorBrush x:Key="CatalogGlass" Color="#ED1D101A"/><Visibility x:Key="WorkspaceGripVisibility">Collapsed</Visibility><sys:Double x:Key="WaveOpacity">0.72</sys:Double><sys:Double x:Key="CardHeight">150</sys:Double>
 <RadialGradientBrush x:Key="WorkspaceBackdrop" GradientOrigin="0.8,0.18" Center="0.8,0.18" RadiusX=".85" RadiusY=".85"><GradientStop Color="#310F21" Offset="0"/><GradientStop Color="#09070C" Offset="1"/></RadialGradientBrush>

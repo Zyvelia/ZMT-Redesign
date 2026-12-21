@@ -70,8 +70,61 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, args) => {MarkCrash();WriteDiagnostic("Unhandled process exception",args.ExceptionObject as Exception);};
         if(SafeMode) RenderOptions.ProcessRenderMode=RenderMode.SoftwareOnly;
         WriteDiagnostic(SafeMode?"Safe mode startup":"Normal startup");
-        if(!SafeMode)try{new SplashScreen("Assets/zy-splash.png").Show(true);}catch(Exception ex){WriteDiagnostic("Startup artwork unavailable",ex);}
         base.OnStartup(e);
+        if (SafeMode)
+        {
+            StartupUri ??= new Uri("MainWindow.xaml", UriKind.Relative);
+            return;
+        }
+        ShowStartupArtwork();
+    }
+
+    private void ShowStartupArtwork()
+    {
+        Window? splash = null;
+        try
+        {
+            var art = new System.Windows.Media.Imaging.BitmapImage(
+                new Uri("pack://application:,,,/Assets/zy-splash.png"));
+            splash = new Window
+            {
+                WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ShowInTaskbar = false, AllowsTransparency = true,
+                Width = 760, Height = 440, Background = Brushes.Transparent,
+                Content = new System.Windows.Controls.Image { Source = art }
+            };
+            splash.Show();
+        }
+        catch (Exception ex)
+        {
+            WriteDiagnostic("Startup artwork unavailable", ex);
+            MainWindow = new MainWindow();
+            splash?.Close();
+            MainWindow.Show();
+            return;
+        }
+
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(() =>
+        {
+            if (!splash.IsVisible) return;
+            var client = new MainWindow();
+            MainWindow = client;
+            // Closing the splash manually must not leave a hidden client running.
+            void CancelStartup(object? sender, EventArgs args) => Shutdown();
+            splash.Closed += CancelStartup;
+            var fade = new System.Windows.Media.Animation.DoubleAnimation(
+                1, 0, TimeSpan.FromMilliseconds(120));
+            fade.Completed += (_, _) =>
+            {
+                if (!splash.IsVisible || Dispatcher.HasShutdownStarted) return;
+                splash.Closed -= CancelStartup;
+                splash.Hide();
+                splash.Close();
+                client.Show();
+            };
+            splash.BeginAnimation(Window.OpacityProperty, fade);
+        }));
     }
     protected override void OnExit(ExitEventArgs e)
     {
