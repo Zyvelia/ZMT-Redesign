@@ -49,8 +49,7 @@ internal sealed partial class GamingCenterView : UserControl
         this.owner=owner;this.session=session;romSession=(session as IGamingComponentSession)?.EmulatorSession;
         SetResourceReference(BackgroundProperty,ModuleTheme.Background);SetResourceReference(ForegroundProperty,ModuleTheme.Text);
         var rootPanel=new DockPanel{Margin=new Thickness(8)};Content=rootPanel;
-        using var templates = typeof(GamingCenterView).Assembly.GetManifestResourceStream("Shelf.xml")!;
-        shelf = (ResourceDictionary)System.Windows.Markup.XamlReader.Load(templates);
+        shelf = GameUi.Templates;
         var header=new DockPanel{Margin=new Thickness(0,0,0,6)};DockPanel.SetDock(header,Dock.Top);rootPanel.Children.Add(header);
         var title=ZyStyle.Title(ModuleDesign.Heading("Gaming Center"),ZyStyle.Games);DockPanel.SetDock(title,Dock.Left);header.Children.Add(title);
         var tools=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(tools);
@@ -110,11 +109,40 @@ internal sealed partial class GamingCenterView : UserControl
         bottom.Children.Add(status);
         Grid.SetRow(bottom,2);
         library.Children.Add(bottom);
-        var context=new ContextMenu{Padding=new Thickness(4),BorderThickness=new Thickness(1)};context.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);context.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);context.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);foreach(var (label,launch) in new[]{("Play game",true),("Manage game / artwork",false)}){var action=new MenuItem{Header=label,Padding=new Thickness(12,7,18,7),MinWidth=190};action.SetResourceReference(Control.BackgroundProperty,ModuleTheme.Panel);action.SetResourceReference(Control.ForegroundProperty,ModuleTheme.Text);action.SetResourceReference(Control.BorderBrushProperty,ModuleTheme.Border);action.Click+=(_,_)=>Guard(()=>OpenSelected(launch));context.Items.Add(action);}list.ContextMenu=context;context.Opened+=(_,_)=>{foreach(var action in context.Items.OfType<MenuItem>())action.IsEnabled=list.SelectedItem is GameRow;};list.PreviewMouseRightButtonDown+=(_,e)=>{list.SelectedItem=e.OriginalSource is DependencyObject source&&ItemsControl.ContainerFromElement(list,source) is ListBoxItem item?item.Content:null;};list.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject d&&ItemsControl.ContainerFromElement(list,d) is ListBoxItem)Guard(()=>OpenSelected(true));};list.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Guard(()=>OpenSelected(true));}};
+        list.ContextMenu=LibraryMenu();
+        list.ContextMenuOpening+=(_,e)=>e.Handled=list.SelectedItem is not GameRow;
+        list.PreviewMouseRightButtonDown+=(_,e)=>{list.SelectedItem=e.OriginalSource is DependencyObject source&&ItemsControl.ContainerFromElement(list,source) is ListBoxItem item?item.Content:null;};list.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject d&&ItemsControl.ContainerFromElement(list,d) is ListBoxItem)Guard(()=>OpenSelected(true));};list.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Guard(()=>OpenSelected(true));}};
         search.TextChanged+=(_,_)=>{page=0;Render();};filter.SelectionChanged+=(_,_)=>{page=0;Render();};ShowArea(false);
     }
+    private ContextMenu LibraryMenu()
+    {
+        MenuItem Command(string label,string glyph,Action action)
+        {
+            var item=new MenuItem {Header=label,Icon=GameUi.Icon(glyph)};
+            item.Click+=(_,_)=>Guard(action);
+            return item;
+        }
+        void Apply(Action<GamingWindow> pcAction,Action<ZEmulator.EmulatorWindow> romAction,bool refresh=true)
+        {
+            if(list.SelectedItem is not GameRow row)return;
+            if(row.Rom ? !Rom().SelectGame(row.Entry.Key) : !Pc().SelectGame(row.Entry.Key))
+                throw new InvalidOperationException("Game no longer available. Refresh the library.");
+            if(row.Rom)romAction(Rom());else pcAction(Pc());
+            if(refresh)ShowLibrary();
+        }
+        var favorite=Command("Add to favorites","\uE734",()=>Apply(pc=>pc.Favorite(),rom=>rom.Favorite()));
+        var menu=GameUi.Menu(
+            Command("Play game","\uE768",()=>OpenSelected(true)),
+            Command("Manage game","\uE713",()=>OpenSelected(false)),
+            Command("Set custom artwork…","\uEB9F",()=>Apply(pc=>pc.SetCover(),rom=>rom.ChooseCover())),
+            favorite,
+            Command("Open game folder","\uE838",()=>Apply(pc=>pc.OpenFolder(),rom=>rom.OpenRomFolder(),false)));
+        menu.Opened+=(_,_)=>favorite.Header=list.SelectedItem is GameRow row && row.Entry.Favorite
+            ? "Remove from favorites" : "Add to favorites";
+        return menu;
+    }
     private Button Btn(string text,Action action){var b=ModuleDesign.Use(new Button{Content=text,Margin=new Thickness(3),Padding=new Thickness(10,6,10,6)},ModuleDesign.ButtonStyle);b.Click+=(_,_)=>Guard(action);return b;}
-    private void Guard(Action action){if(closed)return;try{action();}catch(Exception ex){MessageBox.Show(DialogOwner,ex.Message,"Gaming Center");}}
+    private void Guard(Action action){if(closed)return;try{action();}catch(Exception ex){GameUi.Show(DialogOwner,ex.Message,"Gaming Center");}}
     private GamingWindow Pc()=>pc??=new GamingWindow(owner,session);
     private ZEmulator.EmulatorWindow Rom()=>rom??=new ZEmulator.EmulatorWindow(owner,romSession);
     private ZGameServer.ServerWindow Servers()=>servers??=new ZGameServer.ServerWindow(owner,session);

@@ -9,7 +9,7 @@ public sealed class GamingHubModule : IWorkspaceModule, IModuleCloseGuard, IRemo
  public FrameworkElement CreateView(Window owner)=>view??=new GamingCenterView(owner,session);
  public bool CanClose(Window owner)=>view?.CanClose()??true;
  public bool TryCloseView(Window owner){if(!CanClose(owner))return false;view?.Shutdown();view=null;return true;}
- public void Open(Window owner){if(window!=null){window.Activate();return;}var w=new Window{Owner=owner,Title="Z / Gaming Center · v2.5.0",Width=1280,Height=800,MinWidth=700,MinHeight=520,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=CreateView(owner)};window=w;w.Closing+=(_,e)=>{if(view!=null&&!TryCloseView(owner))e.Cancel=true;};w.Closed+=(_,_)=>{w.Content=null;window=null;};w.Show();}
+ public void Open(Window owner){if(window!=null){window.Activate();return;}var w=new Window{Owner=owner,Title="Z / Gaming Center · v2.5.1",Width=1280,Height=800,MinWidth=700,MinHeight=520,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=CreateView(owner)};window=w;w.Closing+=(_,e)=>{if(view!=null&&!TryCloseView(owner))e.Cancel=true;};w.Closed+=(_,_)=>{w.Content=null;window=null;};w.Show();}
  public bool TryRunWorkspaceTool(string tool)=>view?.RunTool(tool)==true;
  public bool RemoteGamingReady=>view?.PcReady==true;
  public RemoteGameEntry[] RemoteGames()=>view?.PcGames()??Array.Empty<RemoteGameEntry>();

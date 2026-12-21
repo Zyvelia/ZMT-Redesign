@@ -22,7 +22,7 @@
               <Setter TargetName="line" Property="Background" Value="#FF2788"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="frame" Property="BorderBrush" Value="White"/>
+              <Setter TargetName="frame" Property="BorderBrush" Value="#FF7DBB"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -60,4 +60,27 @@
       </StackPanel>
     </DockPanel>
   </DataTemplate>
+  <ControlTemplate x:Key="GameMenu" TargetType="ContextMenu">
+    <Border Background="#FA160E19" BorderBrush="#803356" BorderThickness="1" CornerRadius="11" Padding="5">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="430" CanContentScroll="False">
+        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+      </ScrollViewer>
+    </Border>
+  </ControlTemplate>
+  <ControlTemplate x:Key="GameCommand" TargetType="MenuItem">
+    <Border x:Name="tile" Background="Transparent" CornerRadius="7" Margin="0,1" Padding="11,8">
+      <DockPanel>
+        <ContentPresenter ContentSource="Icon" Width="26" VerticalAlignment="Center"/>
+        <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="tile" Property="Background" Value="#792047"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="tile" Property="Opacity" Value=".45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
 </ResourceDictionary>
