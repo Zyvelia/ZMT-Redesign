@@ -1,14 +1,13 @@
 # Z Multi Tool — ZyVelia v6.1.84
 
-[Download Windows x64 with all 11 modules](https://github.com/Zyvelia/ZMT-Redesign/archive/refs/heads/zyvelia-win-x64.zip)
+[Download the source](https://github.com/Zyvelia/ZMT-Redesign/archive/refs/heads/main.zip)
 
-Extract the entire download to a fresh folder. Run `Extract.bat` once to combine the files, verify the SHA-256 checksum and extract the Windows client. Open `ZMT-Windows/ZMultiTool.exe`. Requires .NET 8 Desktop Runtime x64 and WebView2.
+On Windows x64, install the .NET 8 SDK and WebView2 Runtime. Unzip the source into a fresh folder and double-click `ZMT.bat`.
 
-Choose **Manage modules** and **+ Import .zmod** to install individual packages from `Packages`. For an existing module choose **Import local package / repair**. Custom builds are unsigned and keep their original version numbers.
+- **10** builds the Release client and opens `branded\ZMultiTool.exe`. You can also run `ZMT.bat 10` directly.
+- **2** followed by **Enter** builds all 11 modules in `Packages`. In ZMT, open **Manage modules** and choose **+ Import .zmod** for each module you want. For existing installations use **Import local package / repair**.
 
-Gaming Center includes emulation and dedicated servers. System Center includes process management. Conversion Studio includes image editing. Media Center includes downloads. Previous standalone installations are ignored and existing data paths are retained.
-
-For source builds, run `ZMT.bat` and choose 10 to publish and launch or 2 then Enter to build all modules.
+Gaming Center includes emulation and dedicated servers. System Center includes process management. Conversion Studio includes image editing. Media Center includes downloads.
 
 ## Earlier release notes
 
