@@ -114,7 +114,11 @@ public partial class App : Application
             void CancelStartup(object? sender, EventArgs args) => Shutdown();
             splash.Closed += CancelStartup;
             var fade = new System.Windows.Media.Animation.DoubleAnimation(
-                1, 0, TimeSpan.FromMilliseconds(120));
+                1, 0, TimeSpan.FromMilliseconds(300))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(1500),
+                EasingFunction = new System.Windows.Media.Animation.QuadraticEase()
+            };
             fade.Completed += (_, _) =>
             {
                 if (!splash.IsVisible || Dispatcher.HasShutdownStarted) return;

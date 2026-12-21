@@ -10,7 +10,8 @@ function icon(name:string){
  return [/gam/i,/media|music/i,/monitor/i,/vault/i,/note/i,/chat/i,/system/i].map((r,i)=>r.test(name)?[Gamepad2,Music,Activity,Shield,Notebook,MessageCircle,Monitor][i]:null).find(Boolean)||Box
 }
 function Home(){
- const [intro,start]=useState(true)
+ // The desktop host already showed its splash before creating this page.
+ const [intro,start]=useState(!host)
  const album=useAlbum(host)
  const [tools,set]=useState<Tool[]>(host?[]:sample),[open,show]=useState(false),[q,query]=useState(''),[toast,say]=useState('')
  const [scene,choose]=useState(0),[busy,loading]=useState('')
