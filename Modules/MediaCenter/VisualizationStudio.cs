@@ -125,6 +125,7 @@ public sealed class SignalGraph : FrameworkElement
         dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(30,128,128,128)),null,new Rect(0,0,w,h),6,6);
         if(frame is {} f)
         {
+            if(Mode=="Bars")DrawBars(dc,f,w,h);
             bool both=Mode=="Both";
             if(Mode is "Spectrum" or "Both")DrawSpectrum(dc,f,w,both?h/2-4:h);
             if(Mode is "Waveform" or "Both")DrawWaveform(dc,f,w,both?h/2+4:0,both?h/2-4:h);
@@ -143,6 +144,26 @@ public sealed class SignalGraph : FrameworkElement
             double amp=0;for(int k=start;k<end;k++)if(float.IsFinite(bins[k]))amp=Math.Max(amp,bins[k]);
             double normalized=amp>0?Math.Clamp((20*Math.Log10(amp)+Range)/Range,0,1):0;
             double bar=normalized*Math.Max(0,h-8);if(bar>0)dc.DrawRoundedRectangle(GraphBrush,null,new Rect(i*step+1,h-4-bar,Math.Max(.5,step-2),bar),2,2);
+        }
+    }
+    private void DrawBars(DrawingContext dc,SignalSnapshot snapshot,double width,double height)
+    {
+        var samples=snapshot.Waveform.Span;
+        int frames=samples.Length/2;
+        int bars=Math.Min(frames,Math.Clamp((int)(width/7),1,180));
+        if(bars==0)return;
+        double pitch=width/bars;
+        for(int i=0;i<bars;i++)
+        {
+            double peak=0;
+            for(int j=i*frames/bars;j<(i+1)*frames/bars;j++)
+                for(int c=0;c<2;c++)
+                {
+                    var v=samples[2*j+c];
+                    if(float.IsFinite(v))peak=Math.Max(peak,Math.Abs(v));
+                }
+            double size=3+(height-3)*Math.Sqrt(Math.Min(1,peak));
+            dc.DrawRoundedRectangle(GraphBrush,null,new Rect((i+.2)*pitch,(height-size)/2,pitch*.6,size),2,2);
         }
     }
     private void DrawWaveform(DrawingContext dc,SignalSnapshot f,double w,double y,double h)

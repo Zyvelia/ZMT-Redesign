@@ -18,8 +18,9 @@ public partial class PlayerWindow
     private void InitializeNowPage()
     {
         nowPageTimer.Tick+=(_,_)=>UpdateNowPage();
+        InitializeLibraryPlayer();
         InitializeVisualization();
-        LibraryWave.Mode="Waveform";
+        LibraryWave.Mode="Bars";
         LibraryBanner.IsVisibleChanged+=(_,_)=>SyncPlayerView();
         NowPage.IsVisibleChanged+=(_,_)=>SyncPlayerView();
         Loaded+=(_,_)=>SyncPlayerView();

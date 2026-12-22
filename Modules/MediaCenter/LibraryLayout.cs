@@ -18,7 +18,7 @@ internal sealed record MusicLayoutPreferences
     public string Density { get; init; } = "Compact";
     public bool TableView { get; init; } = true;
     public bool ArtistColumn { get; init; } = true;
-    public bool AlbumColumn { get; init; }
+    public bool AlbumColumn { get; init; } = true;
     public bool GenreColumn { get; init; }
     public bool DurationColumn { get; init; } = true;
     public bool ContinuousBrowse { get; init; } = true;

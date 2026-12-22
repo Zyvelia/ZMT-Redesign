@@ -74,6 +74,9 @@ public partial class PlayerWindow
     {
         CenterLibraryButton.SetResourceReference(Control.BackgroundProperty,centerDownloads?"Side":"AccentDark");
         bool watchers=centerDownloads&&CenterDownloaderHost.Content is ZMediaDownloader.DownloaderView download&&download.IsWatcherPage;
+        CenterLibraryButton.Tag=centerDownloads?null:"Active";
+        CenterDownloadsButton.Tag=centerDownloads&&!watchers?"Active":null;
+        CenterWatchersButton.Tag=watchers?"Active":null;
         CenterDownloadsButton.SetResourceReference(Control.BackgroundProperty,centerDownloads&&!watchers?"AccentDark":"Side");
         CenterWatchersButton.SetResourceReference(Control.BackgroundProperty,watchers?"AccentDark":"Side");
     }

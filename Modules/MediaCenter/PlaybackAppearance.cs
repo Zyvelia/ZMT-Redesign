@@ -44,13 +44,11 @@ public partial class PlayerWindow
     }
     private void ResizePlaybackControls(object sender,SizeChangedEventArgs e)
     {
-        bool narrow=e.NewSize.Width<940;
-        TransportColumn.Width=narrow?new GridLength(0):GridLength.Auto;
-        VolumeColumn.Width=narrow?GridLength.Auto:new GridLength(1,GridUnitType.Star);
-        Volume.Width=narrow?72:100;
-        Grid.SetColumn(PlaybackTransport,narrow?0:1);Grid.SetColumnSpan(PlaybackTransport,narrow?3:1);
-        Grid.SetRow(PlaybackTransport,narrow?1:0);
-        PlaybackTransport.Margin=narrow?new Thickness(0,4,0,0):new Thickness(0);
+        bool narrow=e.NewSize.Width<480;
+        Volume.Width=narrow?65:90;
+        Grid.SetColumn(PlaybackVolumePanel,narrow?0:1);
+        Grid.SetRow(PlaybackVolumePanel,narrow?1:0);
+        PlaybackVolumePanel.HorizontalAlignment=narrow?HorizontalAlignment.Left:HorizontalAlignment.Right;
     }
     // Only visual motion; never write to the seek value or audio engine.
     public static readonly DependencyProperty SeekMotionActiveProperty=DependencyProperty.Register(nameof(SeekMotionActive),typeof(bool),typeof(PlayerWindow),new PropertyMetadata(false));

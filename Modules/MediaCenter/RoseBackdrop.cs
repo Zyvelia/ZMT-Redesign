@@ -59,8 +59,8 @@ public sealed class RoseBackdrop : FrameworkElement
         if (w<=0 || h<=0 || rose==null) return;
         var bounds = new Rect(RenderSize);
         dc.PushClip(new RectangleGeometry(bounds,12,12));
-        double width=Math.Max(w*.72,h*2);
-        dc.DrawImage(rose,new Rect(w-width,(h-width*.5)*.5,width,width*.5));
+        double width=Math.Max(w*.55,h*2);
+        dc.DrawImage(rose,new Rect(w-width,h*.48-width*.20,width,width*.5));
         dc.DrawRectangle(shade,null,bounds);
         double phase=(double)GetValue(PhaseProperty);
         for(int i=0;i<7;i++)
