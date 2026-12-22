@@ -14,7 +14,7 @@ public partial class PlayerWindow
     private string? analysisError;
     private long lastCapture=-1,lastFrame=-1,lastSignalTime;
     private object? lastSignalSource;
-    private bool VisualizationActive=>!closing&&nowPageOpen&&IsVisible&&layout.VisualizationMode!="Off"&&playing&&opened&&incomingAudio==null;
+    private bool VisualizationActive=>!closing&&IsLoaded&&(NowPage.IsVisible||LibraryBanner.IsVisible)&&IsVisible&&Window.GetWindow(this)?.WindowState!=WindowState.Minimized&&layout.VisualizationMode!="Off"&&playing&&opened&&incomingAudio==null;
     private void InitializeVisualization()=>ApplyVisualizationPreferences();
     private void ApplyVisualizationPreferences()
     {
@@ -66,6 +66,8 @@ public partial class PlayerWindow
     {
         NowPeak.Value=NowRms.Value=NowLeft.Value=NowRight.Value=0;
         NowPeakText.Text=NowRmsText.Text=NowStereoText.Text=NowFullScale.Text="—";
+        LibraryWave.Frame=null;
+        LibraryWave.Visibility=Visibility.Collapsed;
         NowSignalGraph.Frame=null;
     }
     private void UpdateVisualization()
@@ -100,7 +102,9 @@ public partial class PlayerWindow
         NowPeakText.Text=LevelText(peak);NowRmsText.Text=LevelText(rms);
         NowStereoText.Text=$"L {LevelText(frame.PeakLeft)} / R {LevelText(frame.PeakRight)}";
         NowFullScale.Text=frame.FullScaleSamples>0?$"Full scale: {frame.FullScaleSamples:N0} samples in window (possible clipping)":"No full-scale samples in window";
-        NowSignalGraph.Frame=NowSignalGraph.Visibility==Visibility.Visible?frame:null;
+        LibraryWave.Frame=LibraryBanner.IsVisible && layout.VisualizationMode!="Meters" ? frame : null;
+        LibraryWave.Visibility=LibraryWave.Frame==null ? Visibility.Collapsed : Visibility.Visible;
+        NowSignalGraph.Frame=nowPageOpen && NowSignalGraph.Visibility==Visibility.Visible?frame:null;
     }
     private static double ClampLevel(double value)=>double.IsFinite(value)?Math.Clamp(value,0,1):0;
 }

@@ -168,7 +168,7 @@
 </UserControl.Resources>
 
 <Grid Background="#0C080F">
-<Grid Margin="6" Background="{DynamicResource Bg}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid Margin="6" Background="{DynamicResource Bg}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}" Padding="4,3,4,5" Margin="0,0,0,5">
     <StackPanel>
       <Border CornerRadius="10" Padding="9,5" Margin="0,0,0,4" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#401731" Offset="0"/><GradientStop Color="#281925" Offset=".55"/><GradientStop Color="#1D131D" Offset="1"/></LinearGradientBrush></Border.Background><WrapPanel VerticalAlignment="Center">
@@ -189,7 +189,7 @@
       </StackPanel>
     </StackPanel>
   </Border>
-  <Grid x:Name="LibraryLayoutGrid" Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition x:Name="LibraryColumn" Width="154"/><ColumnDefinition x:Name="LibraryGripColumn" Width="6"/><ColumnDefinition Width="*"/><ColumnDefinition x:Name="QueueGripColumn" Width="0"/><ColumnDefinition x:Name="NowColumn" Width="0"/></Grid.ColumnDefinitions>
+  <Grid x:Name="LibraryLayoutGrid" Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition x:Name="LibraryColumn" Width="154"/><ColumnDefinition x:Name="LibraryGripColumn" Width="6"/><ColumnDefinition Width="*"/><ColumnDefinition x:Name="QueueGripColumn" Width="0"/><ColumnDefinition x:Name="NowColumn" Width="0"/></Grid.ColumnDefinitions>
     <Border x:Name="LibraryPanel" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="7">
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"><StackPanel>
         <StackPanel x:Name="NavButtons"><TextBlock Text="LIBRARY" Style="{StaticResource MediaSection}"/><Button Content="Home" Tag="Home" Click="HomeView" Style="{StaticResource MediaNav}"/><Button Content="All tracks" Tag="All tracks" Click="AllTracks" Style="{StaticResource MediaNav}"/><Button Content="Videos" Tag="Videos" Click="SmartView" Style="{StaticResource MediaNav}"/><Button Content="Artists" Tag="Artists" Click="GroupView" Style="{StaticResource MediaNav}"/><Button Content="Albums" Tag="Albums" Click="GroupView" Style="{StaticResource MediaNav}"/><Button Content="Folders" Tag="Folders" Click="GroupView" Style="{StaticResource MediaNav}"/><Expander x:Name="SmartFilters" Header="Smart library" Foreground="{DynamicResource Text}" Margin="0,5,0,5"><StackPanel x:Name="SmartNavButtons">
@@ -261,7 +261,7 @@
       </Grid>
     </Border>
   </Grid>
-  <Border x:Name="NowPage" Grid.Row="1" Visibility="Collapsed" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+  <Border x:Name="NowPage" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
     <DockPanel LastChildFill="True">
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
         <Button DockPanel.Dock="Right" Content="Back to library" Click="ToggleNowPage"/>
@@ -330,11 +330,37 @@
       </ScrollViewer>
     </DockPanel>
   </Border>
-  <ContentControl x:Name="CenterDownloaderHost" Grid.Row="1" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-  <Border Grid.Row="2" CornerRadius="13" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource AccentDark}" BorderThickness="1" Padding="10,6" Margin="0,3,0,0"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions><TextBlock x:Name="Elapsed" Text="0:00" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/><Slider x:Name="Seek" Style="{StaticResource NeonGlideSeek}" Grid.Column="1" Minimum="0" Maximum="1" Margin="4,0" IsMoveToPointEnabled="True" IsEnabled="False" PreviewMouseLeftButtonDown="SeekStart" PreviewMouseLeftButtonUp="SeekEnd" LostMouseCapture="SeekCaptureLost" ValueChanged="SeekChanged" AutomationProperties.Name="Playback position"/><TextBlock x:Name="Duration" Grid.Column="2" Text="0:00" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextAlignment="Right"/></Grid>
-    <Grid x:Name="PlaybackControlsGrid" Grid.Row="1" SizeChanged="ResizePlaybackControls"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="TransportColumn" Width="Auto"/><ColumnDefinition x:Name="VolumeColumn" Width="*"/></Grid.ColumnDefinitions>
-      <Grid x:Name="PlaybackTrackInfo" VerticalAlignment="Center" Margin="4,0,12,0"><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Text,ElementName=NowTitle}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Text,ElementName=NowDetail}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/></StackPanel></Grid>
+  <ContentControl x:Name="CenterDownloaderHost" Grid.Row="2" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+  <Border x:Name="PlayerBar" CornerRadius="13" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource AccentDark}" BorderThickness="1" Margin="0,3,0,5">
+    <Border.Style><Style TargetType="Border">
+      <Setter Property="Grid.Row" Value="3"/>
+      <Style.Triggers><DataTrigger Binding="{Binding Visibility, ElementName=LibraryLayoutGrid}" Value="Visible">
+        <Setter Property="Grid.Row" Value="1"/>
+      </DataTrigger></Style.Triggers>
+    </Style></Border.Style>
+    <Grid>
+      <Grid x:Name="LibraryBanner" IsHitTestVisible="False">
+        <Grid.Style><Style TargetType="Grid">
+          <Setter Property="Visibility" Value="Collapsed"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Visibility, ElementName=LibraryLayoutGrid}" Value="Visible">
+            <Setter Property="Visibility" Value="Visible"/>
+          </DataTrigger></Style.Triggers>
+        </Style></Grid.Style>
+        <local:RoseBackdrop x:Name="LibraryRose"/>
+      </Grid>
+      <Grid Margin="10,7">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Visibility="{Binding Visibility, ElementName=LibraryBanner}" Width="86" Height="86" Margin="0,0,14,0" VerticalAlignment="Center" CornerRadius="10" Background="#361327" BorderBrush="#82405D" BorderThickness="1">
+          <Grid><TextBlock Text="♫" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FF56A3"/>
+            <Image Source="{Binding Source, ElementName=CoverArt}" Stretch="Uniform"/>
+          </Grid>
+        </Border>
+        <Grid Grid.Column="1">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <local:SignalGraph x:Name="LibraryWave" Grid.Row="1" Height="26" GraphBrush="#FF489A" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.Name="Live stereo waveform"/>
+    <Grid Grid.Row="2" Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions><TextBlock x:Name="Elapsed" Text="0:00" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/><Slider x:Name="Seek" Style="{StaticResource NeonGlideSeek}" Grid.Column="1" Minimum="0" Maximum="1" Margin="4,0" IsMoveToPointEnabled="True" IsEnabled="False" PreviewMouseLeftButtonDown="SeekStart" PreviewMouseLeftButtonUp="SeekEnd" LostMouseCapture="SeekCaptureLost" ValueChanged="SeekChanged" AutomationProperties.Name="Playback position"/><TextBlock x:Name="Duration" Grid.Column="2" Text="0:00" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextAlignment="Right"/></Grid>
+    <Grid x:Name="PlaybackControlsGrid" Grid.Row="0" SizeChanged="ResizePlaybackControls"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="TransportColumn" Width="Auto"/><ColumnDefinition x:Name="VolumeColumn" Width="*"/></Grid.ColumnDefinitions>
+      <Grid x:Name="PlaybackTrackInfo" VerticalAlignment="Center" Margin="4,0,12,0"><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Text,ElementName=NowTitle}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Text,ElementName=NowDetail}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/></StackPanel></Grid>
       <WrapPanel x:Name="PlaybackTransport" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
         <Button x:Name="ShuffleButton" Style="{StaticResource MediaTransport}" Click="ToggleShuffle" AutomationProperties.Name="Shuffle off"><Path Style="{StaticResource TransportGlyph}" Fill="Transparent" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M 2,4 H 5 L 15,16 H 19 M 15,12 L 19,16 L 15,20 M 2,16 H 5 L 15,4 H 19 M 15,0 L 19,4 L 15,8"/></Button>
         <Button Style="{StaticResource MediaTransport}" Click="PreviousClick" AutomationProperties.Name="Previous track"><Path Style="{StaticResource TransportGlyph}" Data="M 2,2 H 5 V 18 H 2 Z M 18,2 L 6,10 L 18,18 Z"/></Button>
@@ -346,8 +372,8 @@
       </WrapPanel>
       <StackPanel x:Name="PlaybackVolumePanel" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="4,0,0,0"><Button x:Name="PlaybackMuteButton" Style="{StaticResource MediaTransport}" Content="Volume" FontSize="11" Click="NowPageMute" AutomationProperties.Name="Mute"/><Slider x:Name="Volume" Width="100" Minimum="0" Maximum="1" Height="20" IsMoveToPointEnabled="True" Value=".5" ValueChanged="VolumeChanged" AutomationProperties.Name="Volume"/><TextBlock Text="{Binding Value, ElementName=Volume, StringFormat=P0}" FontSize="11" Width="34" VerticalAlignment="Center" Margin="4,0,0,0"/></StackPanel>
     </Grid>
-    <TextBlock x:Name="StatusLabel" Grid.Row="2" Text="Ready" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
-  </Grid></Border>
+    <TextBlock x:Name="StatusLabel" Grid.Row="3" Text="Ready" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+        </Grid></Grid></Grid></Border>
 </Grid>
   <!-- Keep native disabled-control backgrounds out of the first visible frame. -->
   <Border x:Name="LibraryLoading" Background="#0C080F" Panel.ZIndex="100">

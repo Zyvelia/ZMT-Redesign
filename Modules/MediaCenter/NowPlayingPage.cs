@@ -19,7 +19,30 @@ public partial class PlayerWindow
     {
         nowPageTimer.Tick+=(_,_)=>UpdateNowPage();
         InitializeVisualization();
-        IsVisibleChanged+=(_,_)=>{if(!nowPageOpen)return;if(IsVisible){UpdateNowPage();nowPageTimer.Start();}else{nowPageTimer.Stop();SetNowMeterEngine(null);SyncZaAnalysis();ClearVisualization();}};
+        LibraryWave.Mode="Waveform";
+        LibraryBanner.IsVisibleChanged+=(_,_)=>SyncPlayerView();
+        NowPage.IsVisibleChanged+=(_,_)=>SyncPlayerView();
+        Loaded+=(_,_)=>SyncPlayerView();
+        Unloaded+=(_,_)=>StopPlayerView();
+    }
+    private void SyncPlayerView()
+    {
+        if(closing || !IsLoaded || (!LibraryBanner.IsVisible && !NowPage.IsVisible))
+        {
+            StopPlayerView();
+            return;
+        }
+        UpdateNowPage();
+        nowPageTimer.Start();
+    }
+    private void StopPlayerView()
+    {
+        nowPageTimer.Stop();
+        LibraryRose.SetPlaying(false);
+        Rose.SetPlaying(false);
+        SetNowMeterEngine(null);
+        SyncZaAnalysis();
+        ClearVisualization();
     }
     private void ToggleNowPage(object sender,RoutedEventArgs e)=>SetNowPage(!nowPageOpen);
     private void SetNowPage(bool visible)
@@ -32,8 +55,9 @@ public partial class PlayerWindow
         NowPage.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
         NowPageButton.Content=visible?"Library":"Now playing";
         LibraryToggleButton.IsEnabled=QueueToggleButton.IsEnabled=FocusButton.IsEnabled=!visible;
-        if(visible){NowPageButton.Focus();UpdateNowPage();nowPageTimer.Start();}
-        else{nowPageTimer.Stop();SetNowMeterEngine(null);SyncZaAnalysis();ClearVisualization();ResetNowLyrics();NowPageButton.Focus();}
+        if(!visible)ResetNowLyrics();
+        NowPageButton.Focus();
+        SyncPlayerView();
     }
     private void ResizeNowPage(object sender,SizeChangedEventArgs e)
     {
@@ -57,7 +81,13 @@ public partial class PlayerWindow
     }
     private void UpdateNowPage()
     {
-        if(closing||!nowPageOpen||!IsVisible)return;
+        if(closing||!IsVisible)return;
+        if(!nowPageOpen)
+        {
+            LibraryRose.SetPlaying(playing && opened && current!=null && Window.GetWindow(this)?.WindowState!=WindowState.Minimized);
+            UpdateNowMeter();
+            return;
+        }
         Rose.SetPlaying(playing && opened && current!=null);
         RosePlay.Content=playing ? "Ⅱ  Pause" : "▶  Play";
         NowPageState.Text=current==null?"No track selected":(playing?(opened?"Playing":"Opening…"):resumePending?"Ready to resume":opened?"Paused":"Stopped")+" · "+PlaybackEngineLabel;
