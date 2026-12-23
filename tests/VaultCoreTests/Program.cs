@@ -11,6 +11,32 @@ try{
  var weak=entry with{Id=Guid.NewGuid(),Title="weak",Password="abc",Totp=""};var reused=weak with{Id=Guid.NewGuid(),Title="reused"};var missing=entry with{Id=Guid.NewGuid(),Title="missing",Password="",Totp="invalid!"};var audit=VaultTools.Audit(new[]{weak,reused,missing,entry});Check(audit.Count==3&&audit.Take(2).All(x=>x.Flags.Contains("Reused password")&&x.Flags.Contains("Potentially weak password")),"offline weak/reuse checks");Check(audit.Single(x=>x.Id==missing.Id).Flags.Contains("Invalid authenticator secret"),"invalid authenticator detected");Check(audit.All(x=>!x.Flags.Any(f=>f.Contains(entry.Password))),"audit contains no passwords");
  Check(VaultTools.AssessPassword("").Score==0,"empty strength hint");Check(VaultTools.AssessPassword("aaaaaaaaaaaaaaaaaaaaaaaa").Score==1,"repetitive password flagged");Check(VaultTools.AssessPassword("long-unique-passphrase-for-testing").Score==4,"length heuristic");Check(VaultTools.AssessPassword("abc").Score==1,"short password flagged");
  long[] times={59,1111111109,1111111111,1234567890,2000000000,20000000000};string[] values={"94287082","07081804","14050471","89005924","69279037","65353130"};for(int i=0;i<times.Length;i++)Check(VaultTools.Totp(entry.Totp,times[i],8)==values[i],"RFC 6238 SHA1 vector "+i);
+ // Separate memory trainer: aliases only, exact answers, and no service mapping or plaintext guesses on disk.
+ var memoryPath=Path.Combine(root,"memory-deck.zvault");
+ using(var deck=new VaultStore(memoryPath)){
+  const string deckPassword="synthetic-independent-deck-key";
+  deck.Create(deckPassword);
+  var cardA=MemoryCards.Create(Guid.NewGuid(),"test-alias-one","Exact Synthetic Answer!");
+  var cardB=MemoryCards.Create(Guid.NewGuid(),"test-alias-two","Second Synthetic Answer");
+  Check(cardA.User==""&&cardA.Url==""&&cardA.Notes==""&&cardA.Totp=="","private card has no service metadata");
+  Reject<ArgumentException>(()=>MemoryCards.Create(Guid.NewGuid(),"","answer"),"empty alias rejected");
+  Reject<ArgumentException>(()=>MemoryCards.Create(Guid.NewGuid(),"alias",""),"empty answer rejected");
+  deck.Save(new[]{cardA,cardB});
+  var practice=new MemoryPractice(deck.Entries);var prompt=practice.Prompt;
+  Check(!practice.TryAnswer("wrong synthetic answer")&&practice.Prompt==prompt&&practice.Completed==0,"wrong answer stays on same card");
+  var current=deck.Entries.Single(x=>x.Title==prompt);
+  Check(!practice.TryAnswer(current.Password.ToLowerInvariant())&&practice.Prompt==prompt,"answer comparisons are case sensitive");
+  Check(practice.TryAnswer(current.Password)&&practice.Completed==1,"correct answer advances");
+  Check(practice.TryAnswer(deck.Entries.Single(x=>x.Title==practice.Prompt).Password)&&practice.Prompt==null&&practice.Completed==2,"all shuffled cards completed");
+  Check(practice.Attempts==4&&!practice.TryAnswer("anything"),"session tracks attempts and ends");
+  string encrypted=System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(memoryPath));
+  Check(!encrypted.Contains(cardA.Title)&&!encrypted.Contains(cardA.Password),"deck aliases and answers are encrypted");
+  deck.Lock();Check(deck.Entries.Count==0,"trainer lock drops cards");
+  Reject<CryptographicException>(()=>deck.Unlock(password),"main vault password cannot open independent deck");
+  deck.Unlock(deckPassword);Check(deck.Entries.Count==2&&deck.Entries.Contains(cardA),"independent encrypted deck round trip");
+  var deckBackup=Path.Combine(root,"memory-backup.zvault");deck.Export(deckBackup);
+  using var copy=new VaultStore(deckBackup);copy.Unlock(deckPassword);Check(copy.Entries.Count==2,"encrypted deck backup is independently recoverable");
+ }
  // Countdown derives the code period and remaining time from one UTC sample.
  var boundary=DateTimeOffset.FromUnixTimeSeconds(60);
  var start=TotpCountdown.At(boundary);var before=TotpCountdown.At(boundary.AddMilliseconds(-1));

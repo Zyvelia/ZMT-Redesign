@@ -12,6 +12,7 @@ internal sealed partial class VaultWindow
     private string LockSummary=>$"{preferences.IdleMinutes} minutes idle"+(preferences.LockOnNavigation?", navigation":"")+(preferences.LockOnMinimize?", minimize":"");
     internal void WorkspaceHidden(){
         if(closing)return;
+        if(memoryScreen){Lock();return;}
         SuspendCountdown();
         if(preferences.LockOnNavigation){Lock();return;}
         CancelAuthentication();HidePassword();ClearClipboard();master?.Clear();confirm?.Clear();
