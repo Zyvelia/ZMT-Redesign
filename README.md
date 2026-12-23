@@ -1,4 +1,4 @@
-# Z Multi Tool — ZyVelia v6.1.84
+# Z Multi Tool — ZyVelia v6.1.87
 
 [Download the source](https://github.com/Zyvelia/ZMT-Redesign/archive/refs/heads/main.zip)
 

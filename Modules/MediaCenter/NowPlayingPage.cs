@@ -54,10 +54,11 @@ public partial class PlayerWindow
         // Hidden retains the measured library, selection, scroll offset and panel preferences.
         LibraryLayoutGrid.Visibility=visible?Visibility.Hidden:Visibility.Visible;
         NowPage.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
-        NowPageButton.Content=visible?"Library":"Now playing";
+        CompactNowPlayingButton.ToolTip=visible?"Return to library":"Open Now Playing";
+        System.Windows.Automation.AutomationProperties.SetName(CompactNowPlayingButton,visible?"Return to library":"Open Now Playing");
         LibraryToggleButton.IsEnabled=QueueToggleButton.IsEnabled=FocusButton.IsEnabled=!visible;
         if(!visible)ResetNowLyrics();
-        NowPageButton.Focus();
+        CompactNowPlayingButton.Focus();
         SyncPlayerView();
     }
     private void ResizeNowPage(object sender,SizeChangedEventArgs e)

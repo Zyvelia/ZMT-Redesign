@@ -91,16 +91,59 @@ public partial class PlayerWindow
 
     private void ArrangePlayer()
     {
-        bool hero=LibraryBanner.IsVisible;
-        bool small=ActualHeight<540||ActualWidth<760;
-        HeroCover.Width=HeroCover.Height=ActualWidth<560?0:small?92:Math.Clamp(ActualHeight*.26,142,210);
-        HeroContent.Margin=new Thickness(0,0,hero?Math.Max(0,Math.Min(ActualWidth*.34,ActualWidth-HeroCover.Width-560)):0,0);
-        PlaybackTrackInfo.Visibility=hero?Visibility.Visible:Visibility.Collapsed;
-        HeroTitle.FontSize=small?19:Math.Clamp(ActualHeight*.046,24,34);
-        LibraryWave.Height=small?20:34;
-        StatusLabel.Visibility=hero?Visibility.Collapsed:Visibility.Visible;
-        CountLabel.Visibility=ActualWidth<900?Visibility.Collapsed:Visibility.Visible;
-        LibraryTitle.MaxWidth=ActualWidth<800?95:200;
+        // The transport stays underneath the content on every Media Center page.
+        // Stack the controls on narrow hosts instead of reserving space for a banner.
+        bool narrow=ActualWidth<800;
+        HeroCover.Width=HeroCover.Height=narrow?44:54;
+        HeroContent.Margin=new Thickness(0);
+        CompactInfoColumn.Width=new GridLength(1,GridUnitType.Star);
+        CompactTransportColumn.Width=new GridLength(narrow?0:2,GridUnitType.Star);
+        Grid.SetRowSpan(PlaybackTrackInfo,narrow?1:2);
+        PlaybackTrackInfo.Margin=narrow?new Thickness(0,0,0,3):new Thickness(0,0,12,0);
+        Grid.SetColumn(PlaybackControlsGrid,narrow?0:1);
+        Grid.SetRow(PlaybackControlsGrid,narrow?1:0);
+        Grid.SetColumn(CompactSeekRow,narrow?0:1);
+        Grid.SetRow(CompactSeekRow,narrow?2:1);
+        HeroTitle.FontSize=15;
+        StatusLabel.Visibility=Visibility.Collapsed;
+        CountLabel.Visibility=ActualWidth<760?Visibility.Collapsed:Visibility.Visible;
+        LibraryTitle.MaxWidth=ActualWidth<800?100:200;
+    }
+    private void OpenCompactNowPlaying(object sender,RoutedEventArgs e)
+    {
+        if(centerDownloads){ShowCenterLibrary();SetNowPage(true);return;}
+        SetNowPage(!nowPageOpen);
+    }
+    private void CompactQueueClick(object sender,RoutedEventArgs e)
+    {
+        if(centerDownloads)ShowCenterLibrary();
+        if(nowPageOpen)NowPageQueue(sender,e);
+        else ToggleNowPlaying(sender,e);
+    }
+    private void ShowAddMusicMenu(object sender,RoutedEventArgs e)
+    {
+        if(sender is not FrameworkElement target)return;
+        var menu=MusicMenu(target);
+        MusicAction(menu,"Add music files…",AddFiles,!scanning);
+        MusicAction(menu,"Add a folder…",AddFolder,!scanning);
+        MusicAction(menu,"Import an M3U playlist…",ImportM3u,!scanning);
+        menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen=true;
+    }
+    private void ShowCompactTools(object sender,RoutedEventArgs e)
+    {
+        var menu=MusicMenu(ToolsToggleButton);
+        MusicAction(menu,CenterImportButton.Content?.ToString()??"Imports",DownloadInboxClick);
+        MusicAction(menu,"Now Playing",(_,__)=>{ShowCenterLibrary();SetNowPage(true);});
+        MusicAction(menu,"Rescan all folders",(_,__)=>{ShowCenterLibrary();SetNowPage(false);CheckFiles(this,new RoutedEventArgs());});
+        MusicAction(menu,"Audio settings",AudioSettingsClick);
+        MusicAction(menu,"Mini player",MiniClick);
+        MusicAction(menu,ToolsPanel.Visibility==Visibility.Visible?"Hide advanced tools":"Advanced library and playback tools",(_,__)=>{
+            ShowCenterLibrary();SetNowPage(false);
+            ToolsPanel.Visibility=ToolsPanel.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+        });
+        menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen=true;
     }
     private void ShowPlaybackStatus(object sender,RoutedEventArgs e)
         =>ZModuleSdk.ModuleDesign.Inform(DialogOwner,"Playback status",StatusLabel.Text);

@@ -1,4 +1,4 @@
-#define AppVersion "6.1.64"
+#define AppVersion "6.1.87"
 [Setup]
 AppId=ZsMultiTool.CSharp
 AppName=Z's Multi Tool

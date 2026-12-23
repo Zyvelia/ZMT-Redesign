@@ -26,8 +26,7 @@ public partial class MainWindow
         WorkspaceProfileLabel.Text=Layout.Name;
         syncingProfiles=true;try{WorkspaceProfilePicker.ItemsSource=layouts.Profiles.Select(p=>p.Name).ToArray();WorkspaceProfilePicker.SelectedIndex=layouts.Active;}finally{syncingProfiles=false;}
         Application.Current.Resources["WorkspaceGripVisibility"]=home&&!App.SafeMode?Visibility.Visible:Visibility.Collapsed;
-        BottomDockFrame.Visibility=Layout.BottomDock?Visibility.Visible:Visibility.Collapsed;
-        BottomDockRow.Height=Layout.BottomDock?new GridLength(66):new GridLength(0);
+        ApplyWorkspaceChrome();
         Application.Current.Resources["CardHeight"]=home&&Layout.CardHeight>0?(double)Layout.CardHeight:prefs.Spacious?190d:prefs.Compact?148d:156d;
         if(!Layout.RecentGames)RecentGamesPanel.Visibility=Visibility.Collapsed;
     }
