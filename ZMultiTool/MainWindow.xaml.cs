@@ -198,7 +198,7 @@ public partial class MainWindow : Window
         SetHome(next=="Home");
         searchTimer.Stop();
         if(next=="Appearance"&&DesignGallery.Content==null)DesignGallery.Content=ModuleDesignGallery.Create(this);
-        LockHiddenWorkspace(null);WorkspaceHost.Visibility=Visibility.Collapsed;UpdateMediaDockVisibility();MainScroll.Visibility=Visibility.Visible;bool changed=page!=next; page=next; category="All"; selectedCollection=null; ApplyWorkspaceSections(); HomePanel.Visibility=page=="Home"?Visibility.Visible:Visibility.Collapsed;
+        LockHiddenWorkspace(null);WorkspaceHost.Visibility=Visibility.Collapsed;ApplyWorkspaceChrome();UpdateMediaDockVisibility();MainScroll.Visibility=Visibility.Visible;bool changed=page!=next; page=next; category="All"; selectedCollection=null; ApplyWorkspaceSections(); HomePanel.Visibility=page=="Home"?Visibility.Visible:Visibility.Collapsed;
         PageHeading.Visibility=page=="Home"?Visibility.Collapsed:Visibility.Visible;
         CatalogPanel.Visibility=page is "Home" or "Catalog" or "Marketplace" or "Installed" or "Favorites"?Visibility.Visible:Visibility.Collapsed;
         SettingsPanel.Visibility=page=="Settings"?Visibility.Visible:Visibility.Collapsed;
@@ -630,7 +630,33 @@ public partial class MainWindow : Window
     private void ShowWorkspaceTabs(object sender,RoutedEventArgs e){if(workspace.Count==0){Log("No embedded module tabs are open.");return;}DisplayWorkspace();}
     private void LockHiddenWorkspace(TabItem? visible){foreach(var entry in workspace.Values.ToArray())if(entry.Popup==null&&entry.Tab!=visible&&entry.Module is IWorkspacePrivacy privacy)privacy.OnWorkspaceHidden();}
     private void WorkspaceSelectionChanged(object sender,SelectionChangedEventArgs e){if(ReferenceEquals(e.Source,WorkspaceTabs)){LockHiddenWorkspace(WorkspaceHost.Visibility==Visibility.Visible?WorkspaceTabs.SelectedItem as TabItem:null);UpdateMediaDockVisibility();}}
-    private void DisplayWorkspace(){SetHome(false);MainScroll.Visibility=Visibility.Collapsed;WorkspaceHost.Visibility=Visibility.Visible;UpdateNavigationHighlight("Home");UpdateMediaDockVisibility();}
+    private void DisplayWorkspace(){SetHome(false);MainScroll.Visibility=Visibility.Collapsed;WorkspaceHost.Visibility=Visibility.Visible;ApplyWorkspaceChrome();UpdateNavigationHighlight("Home");UpdateMediaDockVisibility();}
+    // Embedded modules get the full content area; dashboard preferences are not changed.
+    private void ApplyWorkspaceChrome()
+    {
+        bool focused=WorkspaceHost.Visibility==Visibility.Visible;
+        RailBorder.Visibility=focused?Visibility.Collapsed:Visibility.Visible;
+        RailColumn.Width=new GridLength(focused?0:prefs.RailCollapsed?60:168);
+        WorkspaceBody.Margin=focused?new Thickness(0):new Thickness(0,8,0,8);
+        bool dock=!focused&&Layout.BottomDock;
+        BottomDockFrame.Visibility=dock?Visibility.Visible:Visibility.Collapsed;
+        BottomDockRow.Height=new GridLength(dock?66:0);
+    }
+    private void OpenWorkspaceShortcuts(object sender,RoutedEventArgs e)
+    {
+        if(sender is not Button button)return;
+        var menu=new ContextMenu{PlacementTarget=button,Placement=PlacementMode.Bottom,Style=(Style)FindResource("Z.ModuleActions.Menu")};
+        void Item(string label,Action action){var item=new MenuItem{Header=label,Style=(Style)FindResource("Z.ModuleActions.Item")};item.Click+=(_,_)=>action();menu.Items.Add(item);}
+        Item("Workspace dashboard",()=>ShowPage("Home"));
+        Item("Mobile Link",()=>ShowPage("Live Server"));
+        Item("Favorites",()=>ShowPage("Favorites"));
+        Item("Activity",()=>ShowPage("Activity"));
+        Item("Theme Studio",()=>ShowPage("Appearance"));
+        Item("Settings",()=>ShowPage("Settings"));
+        Item("System Center",()=>OpenSystemMonitor(this,new RoutedEventArgs()));
+        Item("Media Center",()=>OpenMediaDock(this,new RoutedEventArgs()));
+        button.ContextMenu=menu;menu.IsOpen=true;
+    }
     internal void OpenWorkspace(string id,IWorkspaceModule module){
         if(workspace.TryGetValue(id,out var existing)){if(existing.Popup!=null){existing.Popup.Activate();return;}DisplayWorkspace();WorkspaceTabs.SelectedItem=existing.Tab;return;}
         if(workspace.Count>=12)throw new InvalidOperationException("Close a workspace tab first (12-tab limit).");
