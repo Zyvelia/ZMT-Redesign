@@ -47,7 +47,7 @@ internal sealed class AudioEngine : IDisposable
         var mf=new MediaFoundationReader(path);
         try{return (mf,mf.ToSampleProvider());}catch{mf.Dispose();throw;}
     }
-    private void CreateOutput(){var instance=new WasapiOut(device,AudioClientShareMode.Shared,true,100);int token=++generation;try{instance.Init(processor.ToWaveProvider());output=instance;instance.PlaybackStopped+=(_,e)=>{dispatcher.BeginInvoke(new Action(()=>{if(!disposed&&token==generation)Finished?.Invoke(e.Exception);}));};}catch{instance.Dispose();throw;}}
+    private void CreateOutput(){var instance=new WasapiOut(device,AudioClientShareMode.Shared,true,100);int token=++generation;try{instance.Init(processor.ToWaveProvider());CommunicationsAudio.Prepare(TransitionPreferences.DeviceId, includeDefaultEndpoints:false);output=instance;instance.PlaybackStopped+=(_,e)=>{dispatcher.BeginInvoke(new Action(()=>{if(!disposed&&token==generation)Finished?.Invoke(e.Exception);}));};}catch{instance.Dispose();throw;}}
     private void DropOutput(){generation++;var old=output;output=null;if(old!=null){try{old.Stop();}finally{old.Dispose();}}}
     internal void Play()=>output?.Play();
     internal void Pause()=>output?.Pause();

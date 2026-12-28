@@ -43,6 +43,7 @@ public partial class PlayerWindow
         var legacy=Check("Keep Z Audio even if leveling / crossfade must be bypassed (music only)",pref.AllowZaEffectBypass&&!pref.PreferLegacyEffects);panel.Children.Add(legacy);
         var routing=Caption("");panel.Children.Add(routing);
         var linear=Check("Compensate LibVLC cubic volume curve (optional)",pref.MatchLinearVolume);panel.Children.Add(linear);
+        panel.Children.Add(Caption("Media Center requests Windows communications ducking protection. If Discord still lowers music, set Discord Voice & Video > Attenuation to 0%."));
         panel.Children.Add(Caption("Only affects LibVLC. Actual loudness depends on output device, Windows mixer and EQ. Maximum remains 100%."));
         var software=Check("Disable hardware video decoding (LibVLC / Z Audio)",pref.SoftwareVideoDecoding);panel.Children.Add(software);
         panel.Children.Add(ModuleDesign.Heading("WASAPI output"));
