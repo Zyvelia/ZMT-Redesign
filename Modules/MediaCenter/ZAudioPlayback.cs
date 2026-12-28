@@ -37,6 +37,8 @@ public partial class PlayerWindow
             p.SetDsp(new DspSettings(pref.Equalizer,preamp:pref.Equalizer?-Math.Max(0,pref.Gains.Max()):0,bandGains:pref.Gains));
             await p.SetAudioOutputAsync(new Za.AudioOutputSettings(string.IsNullOrEmpty(pref.DeviceId)?null:pref.DeviceId));
             if(!CurrentZa(p,token))return true;
+            await Task.Run(() => CommunicationsAudio.Prepare(pref.DeviceId, includeDefaultEndpoints:string.IsNullOrEmpty(pref.DeviceId)));
+            if(!CurrentZa(p,token))return true;
             await p.OpenAsync(path);
             if(!CurrentZa(p,token))return true;
             var info=p.Snapshot.Info;

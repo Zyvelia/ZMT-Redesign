@@ -86,6 +86,7 @@ public partial class PlayerWindow
         if (!nativeVideoRequested) nativeMedia.AddOption(":no-video");
         playing = true;
         StatusLabel.Text = activeStream==null ? "Opening media · LibVLC…" : $"Connecting · LibVLC · buffer {streamCacheMs} ms…";
+        CommunicationsAudio.Prepare(audio.NativeDeviceId);
         if (!player.Play(nativeMedia)) throw new InvalidOperationException("LibVLC rejected the media.");
         return true;
         }
