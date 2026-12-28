@@ -39,6 +39,7 @@ public partial class PlayerWindow
         void Download(Expander group,string title,string description,string keywords,string page,string? section=null)=>Link(group,title,description,keywords,()=>OpenDownloadSettings(page,section));
         var playback=Group("Playback & audio","volume sound engine output EQ");
         Player(playback,"Audio settings","Output engine, device, equalizer, leveling and crossfade.","WASAPI Z Audio LibVLC Windows gain presets",AudioSettingsClick);
+        Link(playback,"Discord music control","Connect a private Gasai relay for friends to search and control music.","discord relay bot permissions",DiscordControlSettings);
         Player(playback,"Global media keys","Toggle optional global media key capture.","keyboard hotkeys",GlobalKeysClick);
         var libraryGroup=Group("Library & scanning","music files folders metadata cache");
         Player(libraryGroup,"Watched folders","Configure automatic folder monitoring and scanning.","scan rescan folder",ManageWatchedFolders);
